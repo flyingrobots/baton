@@ -103,6 +103,7 @@ export function finishSurface(surface: Surface, help = false) {
       if (cell.bg === undefined || cell.fg === undefined) {
         surface.set(x, y, {
           ...cell,
+          empty: false,
           fg: cell.fg ?? fallback,
           bg: cell.bg ?? paper,
         });
