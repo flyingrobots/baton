@@ -1,3 +1,4 @@
+import { surfaceToString } from "@flyingrobots/bijou";
 import { expect, test } from "bun:test";
 import { replayApp } from "../src/frame";
 import { render, initial } from "../src/preview";
@@ -34,4 +35,27 @@ test("frame closes help then details and keeps the replay open", () => {
   expect(press("[").frame).toBe(initial.frame - 1);
   press("f2");
   expect(model.settingsOpen).toBe(true);
+});
+
+import { viewport } from "../src/preview";
+import { workspace } from "../src/frame";
+test("compact simulation keeps mode and view", () => {
+  const text = viewport(
+    { ...initial, scenario: "d", view: 6, frame: 6, index: 2 },
+    37,
+    9,
+    false,
+    true,
+  ).text;
+  expect(text).toContain("SIMULATION");
+  expect(text).toContain("Evidence");
+});
+test("workspace help only describes effective controls", () => {
+  const app = replayApp();
+  const [m] = app.init();
+  const surface = app.view({ ...m, columns: 100, rows: 80, helpOpen: true });
+  if (!("cells" in surface)) throw Error("expected surface");
+  const text = surfaceToString(surface, workspace.ctx!.style);
+  expect(text).toContain("Earlier frame");
+  expect(text).not.toContain("Previous tab");
 });
