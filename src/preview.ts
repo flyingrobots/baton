@@ -7,10 +7,10 @@ import {
   clipToWidth,
   hyperlink,
 } from "@flyingrobots/bijou";
-import { createNodeContext } from "@flyingrobots/bijou-node";
+import { context, palette, rgb } from "./theme";
 import { jobs, inspect, type State } from "./replay";
 export { initial, navigate } from "./replay";
-const ctx = { ...createNodeContext(), mode: "static" as const };
+const ctx = { ...context, mode: "static" as const };
 const views = [
   "Overview",
   "Plan",
@@ -23,12 +23,13 @@ const clock = (seconds: number) =>
   new Date(seconds * 1000).toISOString().slice(14, 19);
 const url = (pr: number) =>
   "https://github.com/flyingrobots/hexagon/pull/" + pr;
-const green = "91;224;155",
-  teal = "72;202;183",
-  amber = "250;181;101",
-  blue = "134;202;255",
-  purple = "193;164;255",
-  muted = "157;157;171";
+const green = rgb(palette.green),
+  teal = rgb(palette.teal),
+  amber = rgb(palette.amber),
+  blue = rgb(palette.blue),
+  purple = rgb(palette.purple),
+  muted = rgb(palette.muted),
+  coral = rgb(palette.coral);
 export function render(s: State, columns: number, rows: number, color = false) {
   return viewport(s, columns, rows, color).text;
 }
@@ -64,7 +65,7 @@ export function viewport(
     items[s.index];
   const total = items.filter((i) => i.merged).length;
   const done = total === jobs.length;
-  const tone = done ? green : s.scenario ? amber : blue;
+  const tone = done ? green : s.scenario ? amber : coral;
   const pct = Math.round((100 * total) / jobs.length);
   const state = done
     ? "✓ COMPLETE"
@@ -135,11 +136,11 @@ export function viewport(
             "\x1b[24m",
         )
       : "PR #" + pr;
-  const title = paint(blue, "› " + selected) + "  " + link(job.pr);
+  const title = paint(teal, "› " + selected) + "  " + link(job.pr);
   const focus = attempts.find((a) => a.head === s.selection) ?? head;
   function highlight(line: string, active: boolean) {
     if (!active || !color) return line;
-    const bg = "\x1b[48;2;32;56;59m";
+    const bg = "\x1b[48;2;" + rgb(palette.selected) + "m";
     return (
       bg +
       line.replaceAll("\x1b[0m", "\x1b[0m" + bg) +
@@ -230,18 +231,18 @@ export function viewport(
     const label = "╭─ Commit · #" + job.id + " ";
     add(
       paint(
-        blue,
+        muted,
         label + "─".repeat(Math.max(0, width + 3 - label.length)) + "╮",
       ),
     );
     for (const line of lines)
       add(
-        paint(blue, "│ ") +
+        paint(muted, "│ ") +
           line +
           " ".repeat(Math.max(0, width - Bun.stringWidth(line))) +
-          paint(blue, " │"),
+          paint(muted, " │"),
       );
-    add(paint(blue, "╰" + "─".repeat(width + 2) + "╯"));
+    add(paint(muted, "╰" + "─".repeat(width + 2) + "╯"));
   }
   const checkpoints = ["Draft", "Commit", "CI", "Review", "Merge"];
   const steps = stripAnsi(
@@ -273,7 +274,7 @@ export function viewport(
         ? right(title, "Task checkpoints · " + (head?.head ?? "draft"))
         : title,
       paint(
-        merged ? green : blue,
+        merged ? green : exception ? amber : coral,
         small ? count + "/5 checkpoints · " + items[s.index].status : stretched,
       ),
     );
@@ -328,7 +329,7 @@ export function viewport(
         : (j === job ? "› " : "  ") + "#" + j.id + "  ";
       const end = item.merged
         ? paint(green, wide ? "✓ MERGED" : "✓")
-        : paint(item.exception ? amber : blue, wide ? item.status : "…");
+        : paint(item.exception ? amber : coral, wide ? item.status : "…");
       add(highlight(label + track.join("") + " " + end, j === job));
     }
     add(

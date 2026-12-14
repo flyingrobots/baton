@@ -3,7 +3,7 @@ import {
   createKeyMap,
   type CreateFramedAppOptions,
 } from "@flyingrobots/bijou-tui";
-import { createNodeContext } from "@flyingrobots/bijou-node";
+import { context, finishSurface } from "./theme";
 import { initial, navigate, viewport } from "./preview";
 
 const start = { ...initial, color: process.env.NO_COLOR === undefined };
@@ -37,7 +37,7 @@ for (const [key, label, alias] of actions)
   keys.bind(key, label, { type: "replay", key: alias ?? key });
 
 export const workspace: CreateFramedAppOptions<typeof start, Action> = {
-  ctx: createNodeContext(),
+  ctx: context,
   title: "Baton",
   keyPriority: "page-first",
   enableCommandPalette: true,
@@ -183,15 +183,26 @@ export function replayApp() {
         model.notificationCenterOpen ||
         model.commandPalette ||
         model.quitConfirmOpen
-      )
-        return app.view(model);
+      ) {
+        const view = app.view(model);
+        if (
+          "cells" in view &&
+          model.pageModels.replay.color &&
+          (model.settingsOpen ||
+            model.notificationCenterOpen ||
+            model.commandPalette ||
+            model.quitConfirmOpen)
+        )
+          finishSurface(view);
+        return view;
+      }
       const lines = helpLines;
       const room = Math.max(1, model.rows - 2);
       const from = Math.min(
         helpOffset(model),
         Math.max(0, lines.length - room),
       );
-      return parseAnsiToSurface(
+      const help = parseAnsiToSurface(
         [
           "Baton · Replay keys",
           ...lines.slice(from, from + room),
@@ -200,6 +211,8 @@ export function replayApp() {
         model.columns,
         model.rows,
       );
+      if (model.pageModels.replay.color) finishSurface(help, true);
+      return help;
     },
     update,
     routeRuntimeIssue: app.routeRuntimeIssue,

@@ -1,4 +1,4 @@
-import { surfaceToString } from "@flyingrobots/bijou";
+import { stripAnsi, surfaceToString } from "@flyingrobots/bijou";
 import { expect, test } from "bun:test";
 import { replayApp } from "../src/frame";
 import { render, initial } from "../src/preview";
@@ -55,7 +55,7 @@ test("workspace help only describes effective controls", () => {
   const [m] = app.init();
   const surface = app.view({ ...m, columns: 100, rows: 80, helpOpen: true });
   if (!("cells" in surface)) throw Error("expected surface");
-  const text = surfaceToString(surface, workspace.ctx!.style);
+  const text = stripAnsi(surfaceToString(surface, workspace.ctx!.style));
   expect(text).toContain("Earlier frame");
   expect(text).not.toContain("Previous tab");
 });
@@ -71,7 +71,7 @@ test("help scrolls to the last replay key and back without overshooting", () => 
     );
     const surface = app.view(model);
     if (!("cells" in surface)) throw Error("expected surface");
-    return surfaceToString(surface, workspace.ctx!.style);
+    return stripAnsi(surfaceToString(surface, workspace.ctx!.style));
   }
   for (let i = 0; i < 30; i++) read("down");
   expect(read("down")).toContain("Evidence");
