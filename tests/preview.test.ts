@@ -175,6 +175,6 @@ test("expanded details track task selection and Mermaid stays behind the final f
   expect(show("[5", 120, 44)).not.toContain("Task 4 CI 2");
 });
 
-test("80-column checkpoints retain the merge time",()=>{
- expect(show("jj",80,30)).toContain("Merged at 07:45");
+test("80-column checkpoints retain the merge time", () => {
+  expect(show("jj", 80, 30)).toContain("Merged at 07:45");
 });

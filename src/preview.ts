@@ -278,6 +278,7 @@ export function viewport(
         track.fill(paint(teal, "▄"), position(j.draft), position(first.commit));
       else mark(j.draft, teal, "D");
       for (const a of item.attempts) {
+        if (a.start <= time && a.end > time) mark(a.start, amber, "○");
         if (a.start <= time && a.end <= time && a.end > a.start)
           track.fill(
             paint(amber, color ? "▄" : "▀"),
@@ -367,11 +368,11 @@ export function viewport(
         add(
           paint(
             muted,
-            "Draft → commit " +
+            "Draft span " +
               clock(attempts[0].commit - job.draft) +
-              (times.length ? "    Docs CI " + times.join(" + ") : "") +
-              (reviewed ? "    Receipt at " + clock(job.review) : "") +
-              (merged ? "    Merged at " + clock(job.merge) : ""),
+              (times.length ? "  Docs CI " + times.join(" + ") : "") +
+              (reviewed ? "  Receipt " + clock(job.review) : "") +
+              (merged ? "  Merged at " + clock(job.merge) : ""),
           ),
         );
       }
@@ -509,7 +510,7 @@ export function viewport(
       ];
   if (s.view === 1 || s.view === 6) {
     const context = paint(teal, "Details · " + selected);
-    if (wide) summary[5] = right(summary[5], context);
+    if (width >= 99) summary[5] = right(summary[5], context);
     else summary.push(context);
   }
   if (rows <= 15) summary.splice(1, small ? 1 : 0);
