@@ -24,7 +24,7 @@ switch views. Press Enter on Overview for details. Page Up and Page Down
 scroll the body. Press `?` for help, F2 for session display settings or
 Shift+N for notifications. Replay keys take precedence over generic
 frame shortcuts. Escape dismisses the current overlay or collapses
-details. Press `q` and confirm to exit. Use `bun run preview --human` for a
+details. Press `q` to exit. Use `bun run preview --human` for a
 single plain snapshot.
 
 ## Read the evidence

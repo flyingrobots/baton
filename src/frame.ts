@@ -95,9 +95,53 @@ import {
   wrapPageMsg,
 } from "@flyingrobots/bijou-tui";
 
+const helpLines = [
+  "F2          Session settings",
+  "Shift+N     Notifications",
+  "Ctrl+P      Command palette",
+  "q           Quit",
+  ...actions.map(([key, label]) => key.padEnd(12) + label),
+];
+function helpOffset(model: object) {
+  return "helpScrollY" in model && typeof model.helpScrollY === "number"
+    ? model.helpScrollY
+    : 0;
+}
 export function replayApp() {
   const app = createFramedApp(workspace);
   const update: typeof app.update = (msg, model) => {
+    if (
+      "type" in msg &&
+      msg.type === "key" &&
+      model.helpOpen &&
+      !model.settingsOpen &&
+      !model.notificationCenterOpen &&
+      !model.commandPalette &&
+      !model.quitConfirmOpen
+    ) {
+      const page = Math.max(1, model.rows - 2);
+      const last = Math.max(0, helpLines.length - page);
+      const steps: Record<string, number> = {
+        down: 1,
+        j: 1,
+        up: -1,
+        k: -1,
+        pageup: -page,
+        pagedown: page,
+        u: -page,
+        d: page,
+        g: -last,
+        G: last,
+      };
+      const delta = steps[msg.key];
+      if (typeof delta === "number") {
+        const helpScrollY = Math.max(
+          0,
+          Math.min(last, Math.min(last, helpOffset(model)) + delta),
+        );
+        return [{ ...model, helpScrollY }, []];
+      }
+    }
     if (
       "type" in msg &&
       msg.type === "key" &&
@@ -141,18 +185,10 @@ export function replayApp() {
         model.quitConfirmOpen
       )
         return app.view(model);
-      const lines = [
-        "F2          Session settings",
-        "Shift+N     Notifications",
-        "Ctrl+P      Command palette",
-        "q           Quit with confirmation",
-        ...actions.map(([key, label]) => key.padEnd(12) + label),
-      ];
+      const lines = helpLines;
       const room = Math.max(1, model.rows - 2);
       const from = Math.min(
-        "helpScrollY" in model && typeof model.helpScrollY === "number"
-          ? model.helpScrollY
-          : 0,
+        helpOffset(model),
         Math.max(0, lines.length - room),
       );
       return parseAnsiToSurface(
