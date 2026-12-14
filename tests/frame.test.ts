@@ -59,3 +59,19 @@ test("workspace help only describes effective controls", () => {
   expect(text).toContain("Earlier frame");
   expect(text).not.toContain("Previous tab");
 });
+
+test("help scrolls to the last replay key and back without overshooting",()=>{
+ const app=replayApp();
+ const [m]=app.init();
+ let model={...m,columns:38,rows:11,helpOpen:true};
+ function read(key:string){
+ [model]=app.update({type:"key",key,ctrl:false,alt:false,shift:false},model);
+ const surface=app.view(model);
+ if(!("cells" in surface)) throw Error("expected surface");
+ return surfaceToString(surface,workspace.ctx!.style);
+ }
+ for(let i=0;i<30;i++) read("down");
+ expect(read("down")).toContain("Evidence");
+ expect(read("up")).not.toContain("Evidence");
+ expect(read("pageup")).toContain("Previous commit");
+});
