@@ -97,3 +97,13 @@ test("wide overview pairs each linked task with time and usage", () => {
   expect(render(initial, 130, 31, true)).toContain("\x1b[38;2;");
   expect(show("w", 130, 31)).not.toContain("772k");
 });
+
+test("monochrome intervals and compact simulation clocks stay legible", () => {
+  for(const w of [38,80,130]){
+    expect(show("m",w)).toContain("07:30");
+    const plain=show("5",w);
+    expect(plain).toContain("▄ Draft");
+    expect(plain).toContain("▀ Docs CI");
+    expect(show("[",w)).toContain("┄");
+  }
+});
