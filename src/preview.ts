@@ -53,7 +53,7 @@ export function viewport(
     );
     return (
       paint(tone, solid.slice(0, filled).replaceAll("█", "─")) +
-      paint(muted, "─".repeat(n - filled))
+      paint(muted, "┄".repeat(n - filled))
     );
   };
   const items = jobs.map((job) => inspect(job, s));
@@ -85,7 +85,10 @@ export function viewport(
     " ".repeat(Math.max(1, n - Bun.stringWidth(a) - Bun.stringWidth(b))) +
     b;
   const mode = s.scenario ? "SIMULATION" : "REPLAY";
-  const heading = paint(teal, "BATON / HEXAGON · P4");
+  const heading = paint(
+    teal,
+    small ? "BATON HEXAGON P4" : "BATON / HEXAGON · P4",
+  );
   const summary = [
     right(heading, mode + "  " + clock(time)),
     ...(small
@@ -181,7 +184,7 @@ export function viewport(
         mark(a.commit, blue, "┃");
         if (a.start <= time)
           track.fill(
-            paint(amber, "▄"),
+            paint(amber, "▀"),
             position(a.start),
             position(Math.min(time, a.end)) + 1,
           );
@@ -203,13 +206,13 @@ export function viewport(
               "    " +
               paint(blue, "┃ Commit") +
               "    " +
-              paint(amber, "▄ Docs CI") +
+              paint(amber, "▀ Docs CI") +
               "    " +
               paint(purple, "● Review") +
               "    " +
               paint(green, "◆ Merged"),
           ]
-        : ["▄ Draft → commit   ┃ Commit", "▄ Docs CI   ● Review   ◆ Merged"]),
+        : ["▄ Draft → commit   ┃ Commit", "▀ Docs CI   ● Review   ◆ Merged"]),
     );
   }
   function evidence() {
