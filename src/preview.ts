@@ -251,6 +251,7 @@ export function viewport(
     return j === job ? paint(teal, label) : label;
   }
   function timeline() {
+    const ciGlyph = color ? "▄" : "▀";
     const n = width - (wide ? 48 : 12);
     const axis = right("00:00", clock(time), n);
     const mid = Math.floor((n - 5) / 2);
@@ -281,7 +282,7 @@ export function viewport(
         if (a.start <= time && a.end > time) mark(a.start, amber, "○");
         if (a.start <= time && a.end <= time && a.end > a.start)
           track.fill(
-            paint(amber, color ? "▄" : "▀"),
+            paint(amber, ciGlyph),
             position(a.start),
             Math.max(position(a.start) + 1, position(a.end)),
           );
@@ -305,13 +306,18 @@ export function viewport(
               "    " +
               paint(blue, "┃ Commit") +
               "    " +
-              paint(amber, color ? "▄ Docs CI" : "▀ Docs CI") +
+              paint(amber, ciGlyph + " Docs CI") +
               "    " +
               paint(purple, "● Review") +
               "    " +
               paint(green, "◆ Merged"),
           ]
-        : ["▄ Draft → commit   ┃ Commit", "▀ Docs CI   ● Review   ◆ Merged"]),
+        : [
+            paint(teal, "▄ Draft → commit") + paint(blue, "   ┃ Commit"),
+            paint(amber, ciGlyph + " Docs CI") +
+              paint(purple, "   ● Review") +
+              paint(green, "   ◆ Merged"),
+          ]),
     );
   }
   function evidence() {
