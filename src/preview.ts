@@ -565,7 +565,9 @@ export function viewport(
       summary.splice(
         0,
         summary.length,
-        clipToWidth(selected + " · " + clock(time), width),
+        mode + " · " + views[s.view - 1] + " · " + clock(time),
+        clipToWidth(selected, width),
+        paint(tone, next),
       );
   }
   const room = Math.max(1, rows - summary.length - footer.length);

@@ -9,7 +9,7 @@ import { initial, navigate, viewport } from "./preview";
 const start = { ...initial, color: process.env.NO_COLOR === undefined };
 type Action = { type: "replay"; key: string };
 const keys = createKeyMap<Action>();
-for (const [key, label, alias] of [
+const actions = [
   ["up", "Previous task", "k"],
   ["down", "Next task", "j"],
   ["j", "Next task"],
@@ -32,7 +32,8 @@ for (const [key, label, alias] of [
   ["4", "Execution"],
   ["5", "Timeline"],
   ["6", "Evidence"],
-])
+];
+for (const [key, label, alias] of actions)
   keys.bind(key, label, { type: "replay", key: alias ?? key });
 
 export const workspace: CreateFramedAppOptions<typeof start, Action> = {
@@ -131,7 +132,39 @@ export function replayApp() {
   };
   return {
     init: app.init,
-    view: app.view,
+    view(model: Parameters<typeof app.view>[0]) {
+      if (
+        !model.helpOpen ||
+        model.settingsOpen ||
+        model.notificationCenterOpen ||
+        model.commandPalette ||
+        model.quitConfirmOpen
+      )
+        return app.view(model);
+      const lines = [
+        "F2          Session settings",
+        "Shift+N     Notifications",
+        "Ctrl+P      Command palette",
+        "q           Quit with confirmation",
+        ...actions.map(([key, label]) => key.padEnd(12) + label),
+      ];
+      const room = Math.max(1, model.rows - 2);
+      const from = Math.min(
+        "helpScrollY" in model && typeof model.helpScrollY === "number"
+          ? model.helpScrollY
+          : 0,
+        Math.max(0, lines.length - room),
+      );
+      return parseAnsiToSurface(
+        [
+          "Baton · Replay keys",
+          ...lines.slice(from, from + room),
+          "↑↓ Scroll   ? / Escape Back",
+        ].join("\n"),
+        model.columns,
+        model.rows,
+      );
+    },
     update,
     routeRuntimeIssue: app.routeRuntimeIssue,
   };
