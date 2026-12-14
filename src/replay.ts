@@ -56,6 +56,7 @@ export const initial = {
   scenario: "",
   selection: "",
   expanded: false,
+  returnView: 1,
   scroll: 0,
 };
 export type State = typeof initial;
@@ -77,7 +78,8 @@ export function navigate(s: State, key: string): State {
 }
 function move(s: State, key: string): State {
   const reset = { ...s, scroll: 0 };
-  if (/^[1-6]$/.test(key)) return { ...reset, view: Number(key) };
+  if (/^[1-7]$/.test(key))
+    return { ...reset, expanded: false, view: Number(key) };
   switch (key) {
     case "j":
     case "k":
@@ -100,11 +102,14 @@ function move(s: State, key: string): State {
     case "f":
       return { ...reset, scenario: "", frame: initial.frame };
     case "\r":
-      return { ...reset, expanded: !s.expanded };
+      if (!s.expanded)
+        return { ...reset, returnView: s.view, view: 6, expanded: true };
+    case "escape":
+      return s.expanded ? { ...reset, view: s.returnView, expanded: false } : s;
     case "pageup":
-      return { ...s, scroll: Math.max(0, s.scroll - 1) };
+      return { ...s, scroll: Math.max(0, s.scroll - 3) };
     case "pagedown":
-      return { ...s, scroll: s.scroll + 1 };
+      return { ...s, scroll: s.scroll + 3 };
     default:
       return s;
   }

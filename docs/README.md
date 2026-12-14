@@ -38,6 +38,7 @@ Table 1 defines the question each view answers.
 | Execution | Which attempts and gates explain this task's state? |
 | Timeline | Which recorded intervals overlap and where is time unobserved? |
 | Evidence | What supports this claim and how can I check it? |
+| Tokens | How much observed usage went to writers and pooled reviews? |
 
 _Table 1. Each view keeps the same operation and selected task._
 
