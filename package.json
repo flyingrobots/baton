@@ -1,0 +1,19 @@
+{
+  "name": "baton-preview",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "preview": "bun src/main.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@flyingrobots/bijou": "7.2.0",
+    "@flyingrobots/bijou-node": "7.2.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/bun": "1.3.0",
+    "prettier": "3.6.2"
+  }
+}

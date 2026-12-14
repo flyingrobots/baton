@@ -7,7 +7,17 @@ function show(keys = "", width = 96, height = 30) {
 
 test("only three observed merges complete the operation", () => {
   const final = show();
-  for (const item of ["REPLAY", "COMPLETE", "3/3 merged", "100%", "07:45", "Review", "Merge", "No action"]) expect(final).toContain(item);
+  for (const item of [
+    "REPLAY",
+    "COMPLETE",
+    "3/3 merged",
+    "100%",
+    "07:45",
+    "Review",
+    "Merge",
+    "No action",
+  ])
+    expect(final).toContain(item);
   expect(show("[")).toContain("2/3 merged");
   expect(show("[")).not.toContain("COMPLETE");
 });
@@ -29,7 +39,14 @@ test("missing evidence and decisions remain explicit simulations", () => {
 });
 
 test("follow architecture facts across six distinct views", () => {
-  for (const [index, view] of ["Overview", "Plan", "Tasks", "Execution", "Timeline", "Evidence"].entries()) {
+  for (const [index, view] of [
+    "Overview",
+    "Plan",
+    "Tasks",
+    "Execution",
+    "Timeline",
+    "Evidence",
+  ].entries()) {
     const screen = show("jj" + (index + 1));
     expect(screen).toContain("#4 Architecture facts");
     expect(screen).toContain(view);
@@ -44,7 +61,8 @@ test("small terminals keep the outcome and respect both dimensions", () => {
   for (const key of ["", "w", "m", "d", "jj6", "5"]) {
     const lines = show(key, 38, 14).split("\n");
     expect(lines.length).toBeLessThanOrEqual(14);
-    for (const line of lines) expect(Bun.stringWidth(line)).toBeLessThanOrEqual(38);
+    for (const line of lines)
+      expect(Bun.stringWidth(line)).toBeLessThanOrEqual(38);
     expect(lines.join(" ")).toContain("merged");
   }
 });
