@@ -21,11 +21,12 @@ const clock = (seconds: number) =>
   new Date(seconds * 1000).toISOString().slice(14, 19);
 const url = (pr: number) =>
   "https://github.com/flyingrobots/hexagon/pull/" + pr;
-const green = 82,
-  amber = 215,
-  blue = 81,
-  muted = 246;
-
+const green = "91;224;155",
+  teal = "72;202;183",
+  amber = "250;181;101",
+  blue = "134;202;255",
+  purple = "193;164;255",
+  muted = "157;157;171";
 export function render(s: State, columns: number, rows: number, color = false) {
   return viewport(s, columns, rows, color).text;
 }
@@ -42,16 +43,17 @@ export function viewport(
       text: clipToWidth("Resize to 38 × 11", Math.max(1, columns - 1)),
     };
   const width = Math.max(1, columns - 1);
-  const small = width < 65;
-  const paint = (tone: number, label: string) =>
-    color ? "\x1b[38;5;" + tone + "m" + label + "\x1b[0m" : label;
-  const bar = (value: number, n: number, tone: number) => {
+  const small = width < 70;
+  const paint = (tone: string, label: string) =>
+    color ? "\x1b[38;2;" + tone + "m" + label + "\x1b[0m" : label;
+  const bar = (value: number, n: number, tone: string) => {
     const filled = Math.round((n * value) / 100);
     const solid = stripAnsi(
       progressBar(100, { ctx, width: Math.max(1, filled), showPercent: false }),
     );
     return (
-      paint(tone, solid.slice(0, filled)) + paint(muted, "─".repeat(n - filled))
+      paint(tone, solid.slice(0, filled).replaceAll("█", "─")) +
+      paint(muted, "─".repeat(n - filled))
     );
   };
   const items = jobs.map((job) => inspect(job, s));
@@ -77,29 +79,41 @@ export function viewport(
         : items.find((i) => !i.merged)!.status +
           " for #" +
           items.find((i) => !i.merged)!.job.id;
+  const wide = width >= 78;
+  const right = (a: string, b: string, n = width) =>
+    a +
+    " ".repeat(Math.max(1, n - Bun.stringWidth(a) - Bun.stringWidth(b))) +
+    b;
+  const mode = s.scenario ? "SIMULATION" : "REPLAY";
+  const heading = paint(teal, "BATON / HEXAGON · P4");
   const summary = [
-    paint(
-      blue,
-      small ? "BATON / HEXAGON · P4" : "BATON   /   HEXAGON   ·   Pilot 4",
-    ) +
-      "   " +
-      clock(time),
-    (s.scenario ? "SIMULATION" : "REPLAY") + " · Ship 3 contracts",
-    paint(tone, state + "   " + total + "/3 merged   " + pct + "%"),
-    bar(pct, width, tone),
-    paint(tone, next),
-    "Workers ?  ·  " +
-      (s.scenario === "d"
-        ? "1 decision"
-        : s.scenario === "m"
-          ? "Needs verification"
-          : "No request recorded"),
+    right(heading, mode + "  " + clock(time)),
+    ...(small
+      ? [
+          "Ship 3 contracts",
+          paint(tone, state + "   " + total + "/3 merged   " + pct + "%"),
+        ]
+      : [
+          right(
+            "Publish three architecture contracts",
+            paint(tone, state + "   " + total + "/3 merged"),
+          ),
+        ]),
+    bar(pct, width - 6, tone) + "  " + (pct + "%").padStart(4),
+    ...(small
+      ? [paint(tone, next), "Worker activity unknown"]
+      : [
+          right(
+            paint(tone, next),
+            done ? "Finished 18:31:23 UTC" : "Worker activity unknown",
+          ),
+        ]),
     "",
     small
       ? s.view + " / 6   " + views[s.view - 1]
       : views
           .map((v, i) =>
-            paint(s.view === i + 1 ? blue : muted, i + 1 + " " + v),
+            paint(s.view === i + 1 ? teal : muted, i + 1 + " " + v),
           )
           .join("  "),
   ];
@@ -108,7 +122,12 @@ export function viewport(
   const selected = "#" + job.id + " " + job.name;
   const link = (pr: number) =>
     color
-      ? hyperlink("PR #" + pr, url(pr), { ctx, fallback: "text" })
+      ? paint(
+          blue,
+          "\x1b[4m" +
+            hyperlink("PR #" + pr, url(pr), { ctx, fallback: "text" }) +
+            "\x1b[24m",
+        )
       : "PR #" + pr;
   const title = paint(blue, "› " + selected) + "  " + link(job.pr);
   const checkpoints = ["Draft", "Commit", "CI", "Review", "Merge"];
@@ -126,58 +145,72 @@ export function viewport(
         small ? count + "/5 checkpoints · " + items[s.index].status : steps,
       ),
     );
-  const taskRows = () =>
-    items.forEach((item, i) => {
-      const name =
-        (i === s.index ? "› " : "  ") +
-        "#" +
-        item.job.id +
-        " " +
-        item.job.name.padEnd(18);
-      const status = paint(
-        item.merged ? green : item.exception ? amber : blue,
-        item.status,
-      );
-      const line = small
-        ? name + " " + status
-        : name +
-          "  " +
-          link(item.job.pr) +
-          "   " +
-          bar(item.count * 20, width - 56, item.merged ? green : blue) +
-          "  " +
-          status;
-      add(line);
-    });
+  function taskName(j: typeof job) {
+    const label =
+      (j === job ? "› " : "  ") + "#" + j.id + " " + j.name.padEnd(18);
+    return j === job ? paint(teal, label) : label;
+  }
   function timeline() {
-    const n = Math.max(5, width - 13);
-    add(paint(blue, "00:00   ──   elapsed   ──   " + clock(time)));
+    const n = width - (wide ? 48 : 12);
+    const axis = right("00:00", clock(time), n);
+    const mid = Math.floor((n - 5) / 2);
+    add(
+      "",
+      paint(
+        muted,
+        (wide ? "  TASK                   PR      " : "      ") +
+          (n >= 20
+            ? axis.slice(0, mid) +
+              clock(Math.floor(time / 2)) +
+              axis.slice(mid + 5)
+            : axis),
+      ),
+    );
     for (const item of items) {
-      const track = Array<string>(n).fill("·");
+      const j = item.job;
+      const track = Array<string>(n).fill(" ");
       const position = (t: number) => Math.floor((t / time) * (n - 1));
-      track[position(item.job.draft)] = "D";
+      const mark = (t: number, hue: string, symbol: string) => {
+        track[position(t)] = paint(hue, symbol);
+      };
+      const first = item.attempts[0];
+      if (first)
+        track.fill(paint(teal, "▄"), position(j.draft), position(first.commit));
+      else mark(j.draft, teal, "D");
       for (const a of item.attempts) {
-        track[position(a.commit)] = "◆";
+        mark(a.commit, blue, "┃");
         if (a.start <= time)
           track.fill(
-            paint(blue, "━"),
+            paint(amber, "▄"),
             position(a.start),
             position(Math.min(time, a.end)) + 1,
           );
       }
-      if (item.reviewed) track[position(item.job.review)] = "R";
-      if (item.merged) track[position(item.job.merge)] = paint(green, "✓");
-      add(
-        (item.job === job ? "› " : "  ") +
-          "#" +
-          item.job.id +
-          "  " +
-          track.join("") +
-          "  " +
-          (item.merged ? paint(green, clock(item.job.merge)) : " …"),
-      );
+      if (item.reviewed) mark(j.review, purple, "●");
+      if (item.merged) mark(j.merge, green, "◆");
+      const label = wide
+        ? taskName(j) + "  " + link(j.pr) + "  "
+        : (j === job ? "› " : "  ") + "#" + j.id + "  ";
+      const end = item.merged
+        ? paint(green, wide ? "✓ MERGED" : "✓")
+        : paint(item.exception ? amber : blue, wide ? item.status : "…");
+      add(label + track.join("") + " " + end);
     }
-    add("D draft   ◆ commit   ━ CI   R review", "✓ merge   · unobserved");
+    add(
+      ...(wide
+        ? [
+            paint(teal, "  ▄ Draft → commit") +
+              "    " +
+              paint(blue, "┃ Commit") +
+              "    " +
+              paint(amber, "▄ Docs CI") +
+              "    " +
+              paint(purple, "● Review") +
+              "    " +
+              paint(green, "◆ Merged"),
+          ]
+        : ["▄ Draft → commit   ┃ Commit", "▄ Docs CI   ● Review   ◆ Merged"]),
+    );
   }
   function evidence() {
     add(clock(job.draft) + "   Draft opened");
@@ -228,15 +261,25 @@ export function viewport(
   }
   switch (s.view) {
     case 1:
-      taskRows();
+      if (!wide)
+        for (const item of items)
+          add(
+            taskName(item.job) +
+              " " +
+              paint(item.merged ? green : blue, item.status),
+          );
+      if (wide) timeline();
       add("");
       detail();
-      add("");
       if (s.expanded) evidence();
-      else {
-        timeline();
-        if (done && rows >= 30) usage();
-      }
+      else if (done && wide) usage();
+      else if (!wide) timeline();
+      else
+        add(
+          "",
+          paint(muted, "Last recorded checkpoint"),
+          items[s.index].status + " · " + (head?.head ?? "draft"),
+        );
       break;
     case 2:
       add(
@@ -299,25 +342,37 @@ export function viewport(
       break;
   }
   function usage() {
-    add("", "Token usage · partial");
-    if (done) {
-      for (const j of jobs)
-        add(
-          "#" +
-            j.id +
-            "  " +
-            bar(j.writerK / 7.72, Math.max(1, width - 18), blue) +
-            "  ~" +
-            j.writerK +
-            "k",
-        );
+    add("", paint(muted, "  Token usage · partial"));
+    if (!done) {
+      add("Only final totals were captured.");
+      return;
+    }
+    const n = width - (wide ? 37 : 14);
+    const segment = (k: number, hue: string) =>
+      paint(hue, "▄".repeat(Math.round((n * k) / 772)));
+    for (const j of jobs)
       add(
-        "All " + bar(100, Math.max(1, width - 18), amber) + "  ~772k",
-        "First three rows · writers",
-        "Last row · pooled reviews",
-        "Coordinator and remote usage unknown",
+        (wide ? taskName(j) : "  #" + j.id) +
+          "   " +
+          paint(teal, "~" + j.writerK + "k") +
+          "   " +
+          segment(j.writerK, teal),
       );
-    } else add("Only final totals were captured.");
+    add(
+      (wide ? "  Pooled reviews".padEnd(23) : "  PR") +
+        "   " +
+        paint(purple, "~772k") +
+        "   " +
+        segment(772, purple),
+    );
+    add(
+      paint(teal, "  Writer") +
+        "    " +
+        paint(purple, "Pooled reviews") +
+        (wide
+          ? paint(muted, "    ·    Coordinator and remote usage unknown")
+          : ""),
+    );
   }
   const footer = small
     ? ["1–6 view  ↑↓ task  [ ] time  q quit", "w wait  m gap  d decide  f end"]

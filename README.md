@@ -34,8 +34,10 @@ counts, including cached input. Reviewer usage is pooled across tasks.
 The supervisor survived the scheduler restart and handled delivery.
 
 Waiting means the next checkpoint lacks confirmation at that snapshot.
-Worker activity is unknown. Timeline dots mark gaps in the displayed
-evidence. Close events may share a column. Evidence lists individual times.
+Worker activity is unknown. Blank spans between marks have no displayed interval evidence.
+The draft bar measures elapsed time to the first contract commit. Only
+the amber segments represent measured CI intervals. Review dots show
+receipt times. Neither elapsed time nor a receipt measures worker effort. Close events may share a column. Evidence lists individual times.
 
 ## Verify changes
 

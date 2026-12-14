@@ -82,8 +82,18 @@ test("every attempt remains reachable in a short evidence pane", () => {
 
 test("wide overview pairs each linked task with time and usage", () => {
   const screen = show("", 130, 31);
-  for (const label of ["Draft → commit", "Docs CI", "Review", "Merged", "Writer", "Pooled reviews", "partial", "07:45"]) expect(screen).toContain(label);
+  for (const label of [
+    "Draft → commit",
+    "Docs CI",
+    "Review",
+    "Merged",
+    "Writer",
+    "Pooled reviews",
+    "partial",
+    "07:45",
+  ])
+    expect(screen).toContain(label);
   expect(screen).not.toContain("████████");
-  expect(render(initial,130,31,true)).toContain("\x1b[38;2;");
-  expect(show("w",130,31)).not.toContain("772k");
+  expect(render(initial, 130, 31, true)).toContain("\x1b[38;2;");
+  expect(show("w", 130, 31)).not.toContain("772k");
 });
