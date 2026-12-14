@@ -78,3 +78,8 @@ test("help scrolls to the last replay key and back without overshooting", () => 
   expect(read("up")).not.toContain("Evidence");
   expect(read("pageup")).toContain("Previous commit");
 });
+
+test("transient tiny resizes never draw negative-width progress", () => {
+  for (let columns = 1; columns < 37; columns++)
+    expect(() => viewport({ ...initial, frame: 0 }, columns, 6, true, true)).not.toThrow();
+});
