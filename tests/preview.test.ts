@@ -66,3 +66,16 @@ test("small terminals keep the outcome and respect both dimensions", () => {
     expect(lines.join(" ")).toContain("merged");
   }
 });
+
+test("every attempt remains reachable in a short evidence pane", () => {
+  for (const height of [11, 12, 14, 24]) {
+    let state = [..."jj6"].reduce(navigate, initial);
+    const screens = [];
+    for (let i = 0; i < 20; i++) {
+      screens.push(render(state, 38, height));
+      state = navigate(state, "pagedown");
+    }
+    for (const event of ["fa79ba8", "c390dc9", "04:53", "Merge confirmed"])
+      expect(screens.join("\n")).toContain(event);
+  }
+});
