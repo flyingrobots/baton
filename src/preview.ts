@@ -40,7 +40,7 @@ export function viewport(
   color = false,
   framed = false,
 ) {
-  if (!framed && (columns < 38 || rows < 11))
+  if (framed ? columns < 37 || rows < 9 : columns < 38 || rows < 11)
     return {
       scroll: 0,
       text: clipToWidth("Resize to 38 × 11", Math.max(1, columns - 1)),

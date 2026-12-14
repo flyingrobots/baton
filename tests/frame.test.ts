@@ -81,5 +81,7 @@ test("help scrolls to the last replay key and back without overshooting", () => 
 
 test("transient tiny resizes never draw negative-width progress", () => {
   for (let columns = 1; columns < 37; columns++)
-    expect(() => viewport({ ...initial, frame: 0 }, columns, 6, true, true)).not.toThrow();
+    expect(() =>
+      viewport({ ...initial, frame: 0 }, columns, 6, true, true),
+    ).not.toThrow();
 });
