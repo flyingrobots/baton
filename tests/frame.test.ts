@@ -74,8 +74,8 @@ test("help scrolls to the last replay key and back without overshooting", () => 
     return stripAnsi(surfaceToString(surface, workspace.ctx!.style));
   }
   for (let i = 0; i < 30; i++) read("down");
-  expect(read("down")).toContain("Evidence");
-  expect(read("up")).not.toContain("Evidence");
+  expect(read("down")).toContain("Tokens");
+  expect(read("up")).not.toContain("Tokens");
   expect(read("pageup")).toContain("Previous commit");
 });
 

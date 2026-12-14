@@ -38,7 +38,7 @@ test("missing evidence and decisions remain explicit simulations", () => {
   expect(show("d\r")).toContain("DECISION");
 });
 
-test("follow architecture facts across six distinct views", () => {
+test("follow architecture facts across seven distinct views", () => {
   for (const [index, view] of [
     "Overview",
     "Plan",
@@ -46,6 +46,7 @@ test("follow architecture facts across six distinct views", () => {
     "Execution",
     "Timeline",
     "Evidence",
+    "Tokens",
   ].entries()) {
     const screen = show("jj" + (index + 1));
     expect(screen).toContain("#4 Architecture facts");
@@ -53,7 +54,7 @@ test("follow architecture facts across six distinct views", () => {
   }
   expect(show("jj6")).toContain("fa79ba8");
   expect(show("jj6")).toContain("c390dc9");
-  expect(show("jj5")).toContain("partial");
+  expect(show("jj7")).toContain("partial");
   expect(show("jjw6")).not.toContain("c390dc9");
 });
 
@@ -80,8 +81,8 @@ test("every attempt remains reachable in a short evidence pane", () => {
   }
 });
 
-test("wide overview pairs each linked task with time and usage", () => {
-  const screen = show("", 130, 31);
+test("dedicated views retain timing and usage", () => {
+  const screen = show("5", 130, 31) + show("7", 130, 31);
   for (const label of [
     "Draft → commit",
     "Docs CI",
@@ -95,7 +96,7 @@ test("wide overview pairs each linked task with time and usage", () => {
     expect(screen).toContain(label);
   expect(screen).not.toContain("████████");
   expect(render(initial, 130, 31, true)).toContain("\x1b[38;2;");
-  expect(show("w", 130, 31)).not.toContain("772k");
+  expect(show("w7", 130, 31)).not.toContain("772k");
 });
 
 test("monochrome intervals and compact simulation clocks stay legible", () => {
@@ -109,19 +110,19 @@ test("monochrome intervals and compact simulation clocks stay legible", () => {
 });
 
 test("inspect both revisions without advancing or retaining future selection", () => {
-  const current = [..."jj"].reduce(navigate, initial);
+  const current = [..."jj6"].reduce(navigate, initial);
   const old = navigate(current, "left");
   expect(old.frame).toBe(current.frame);
   expect(render(old, 124, 40)).toContain("Inspecting fa79ba8");
   expect(render(navigate(old, "right"), 124, 40)).toContain(
     "Inspecting c390dc9",
   );
-  expect(show("jj[[[[[[", 124, 40)).not.toContain("c390dc9");
-  expect(show("jj[[[[[[", 124, 40)).toContain("Inspecting fa79ba8");
-  expect(show("jjw", 124, 40)).not.toContain("fa79ba8");
+  expect(show("jj6[[[[[[", 124, 40)).not.toContain("c390dc9");
+  expect(show("jj6[[[[[[", 124, 40)).toContain("Inspecting fa79ba8");
+  expect(show("jj6w", 124, 40)).not.toContain("fa79ba8");
 });
 test("review evidence is bound to the recorded head and time", () => {
-  const at = (n: number) => show("jj" + "[".repeat(n), 128, 46);
+  const at = (n: number) => show("jj6" + "[".repeat(n), 128, 46);
   expect(at(5)).toContain("fa79ba8");
   expect(at(5)).not.toContain("CodeRabbit");
   expect(at(4)).toContain("no verdict");
@@ -141,13 +142,14 @@ test("observed usage is final only", () => {
     "38.9%",
     "includes cached input",
   ])
-    expect(show("", 130, 34)).toContain(word);
-  expect(show("[", 130, 34)).not.toContain("1,985k");
+    expect(show("7", 130, 34)).toContain(word);
+  expect(show("7[", 130, 34)).not.toContain("1,985k");
 });
 test("changing a future attempt cannot affect any earlier view", async () => {
   const { jobs } = await import("../src/replay");
   const future = jobs[2].attempts[1];
-  const screens = () => [..."123456"].map((v) => show("jj[[[[[[" + v, 130, 45));
+  const screens = () =>
+    [..."1234567"].map((v) => show("jj6[[[[[[" + v, 130, 45));
   const before = screens();
   const copy = { ...future };
   try {
@@ -168,15 +170,15 @@ test("minimum size can page through repair and follow task changes", () => {
   expect(output).toContain("c390dc9");
   expect(render(navigate(state, "k"), 38, 11)).toContain("#3 Project policy");
 });
-test("expanded details track task selection and Mermaid stays behind the final frame", () => {
+test("expanded details track task selection and CI follows the observed frame", () => {
   expect(show("\rj", 120, 44)).toContain("Inspecting ee0f4d5");
   expect(show("\rj", 120, 44)).not.toContain("4379789");
-  expect(show("5", 120, 44)).toContain("Task 4 CI 2");
-  expect(show("[5", 120, 44)).not.toContain("Task 4 CI 2");
+  expect(show("jj5", 120, 44)).toContain("00:06");
+  expect(show("jjw5", 120, 44)).not.toContain("00:06");
 });
 
 test("80-column checkpoints retain the merge time", () => {
-  expect(show("jj", 80, 30)).toContain("Merged at 07:45");
+  expect(show("jj5", 80, 30)).toContain("Merged at 07:45");
 });
 
 test("the narrow color key matches the aligned CI interval", () => {
