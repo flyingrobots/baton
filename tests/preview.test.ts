@@ -178,3 +178,10 @@ test("expanded details track task selection and Mermaid stays behind the final f
 test("80-column checkpoints retain the merge time", () => {
   expect(show("jj", 80, 30)).toContain("Merged at 07:45");
 });
+
+test("the narrow color key matches the aligned CI interval",()=>{
+ const lines=render({...initial,view:5},38,30,true).split("\n");
+ const amber="\x1b[38;2;250;181;101m▄";
+ expect(lines.some(line=>line.includes(amber+" Docs CI"))).toBe(true);
+ expect(lines.some(line=>line.includes("#2")&&line.includes(amber))).toBe(true);
+});
