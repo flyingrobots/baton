@@ -20,6 +20,7 @@ test("After Hours covers the frame and help at both sizes", () => {
       });
       if (!("cells" in screen)) throw Error("Expected surface");
       expect(screen.get(0, 0).bg).toBe("#16130f");
+      if ("helpOpen" in layer) expect(screen.get(columns-1,0).bg).toBe("#16130f");
     }
   }
 });
