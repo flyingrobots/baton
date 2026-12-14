@@ -108,43 +108,69 @@ test("monochrome intervals and compact simulation clocks stay legible", () => {
   }
 });
 
-test("inspect both revisions without advancing or retaining future selection",()=>{
- const current=[..."jj"].reduce(navigate,initial);
- const old=navigate(current,"left");
- expect(old.frame).toBe(current.frame);
- expect(render(old,124,40)).toContain("Inspecting fa79ba8");
- expect(render(navigate(old,"right"),124,40)).toContain("Inspecting c390dc9");
- expect(show("jj[[[[[[",124,40)).not.toContain("c390dc9");
- expect(show("jj[[[[[[",124,40)).toContain("Inspecting fa79ba8");
- expect(show("jjw",124,40)).not.toContain("fa79ba8");
+test("inspect both revisions without advancing or retaining future selection", () => {
+  const current = [..."jj"].reduce(navigate, initial);
+  const old = navigate(current, "left");
+  expect(old.frame).toBe(current.frame);
+  expect(render(old, 124, 40)).toContain("Inspecting fa79ba8");
+  expect(render(navigate(old, "right"), 124, 40)).toContain(
+    "Inspecting c390dc9",
+  );
+  expect(show("jj[[[[[[", 124, 40)).not.toContain("c390dc9");
+  expect(show("jj[[[[[[", 124, 40)).toContain("Inspecting fa79ba8");
+  expect(show("jjw", 124, 40)).not.toContain("fa79ba8");
 });
-test("review evidence is bound to the recorded head and time",()=>{
- const at=(n:number)=>show("jj"+"[".repeat(n),128,46);
- expect(at(5)).toContain("fa79ba8");
- expect(at(5)).toContain("no verdict");
- expect(at(5)).not.toContain("READY");
- expect(at(3)).toContain("READY");
- expect(at(3)).not.toContain("Codex");
- expect(at(2)).toContain("Codex");
- expect(at(0)).toContain("counterexample");
+test("review evidence is bound to the recorded head and time", () => {
+  const at = (n: number) => show("jj" + "[".repeat(n), 128, 46);
+  expect(at(5)).toContain("fa79ba8");
+  expect(at(5)).not.toContain("CodeRabbit");
+  expect(at(4)).toContain("no verdict");
+  expect(at(5)).not.toContain("READY");
+  expect(at(3)).toContain("READY");
+  expect(at(3)).not.toContain("Codex");
+  expect(at(2)).toContain("Codex");
+  expect(at(0)).toContain("counterexample");
 });
-test("observed usage is final only",()=>{
- for(const word of ["Pilot 4","1,985k","19.2%","21.7%","20.2%","38.9%","includes cached input"]) expect(show("",130,34)).toContain(word);
- expect(show("[",130,34)).not.toContain("1,985k");
+test("observed usage is final only", () => {
+  for (const word of [
+    "Pilot 4",
+    "1,985k",
+    "19.2%",
+    "21.7%",
+    "20.2%",
+    "38.9%",
+    "includes cached input",
+  ])
+    expect(show("", 130, 34)).toContain(word);
+  expect(show("[", 130, 34)).not.toContain("1,985k");
 });
-test("changing a future attempt cannot affect any earlier view",async()=>{
- const {jobs}=await import("../src/replay");
- const future=jobs[2].attempts[1];
- const screens=()=>[..."123456"].map(v=>show("jj[[[[[["+v,130,45));
- const before=screens();
- const copy={...future};
- try{Object.assign(future,{head:"future!",start:401,end:404});expect(screens()).toEqual(before)}finally{Object.assign(future,copy)}
+test("changing a future attempt cannot affect any earlier view", async () => {
+  const { jobs } = await import("../src/replay");
+  const future = jobs[2].attempts[1];
+  const screens = () => [..."123456"].map((v) => show("jj[[[[[[" + v, 130, 45));
+  const before = screens();
+  const copy = { ...future };
+  try {
+    Object.assign(future, { head: "future!", start: 401, end: 404 });
+    expect(screens()).toEqual(before);
+  } finally {
+    Object.assign(future, copy);
+  }
 });
-test("minimum size can page through repair and follow task changes",()=>{
- let state=[..."jj\r"].reduce(navigate,initial);
- let output="";
- for(let i=0;i<60;i++){output+=render(state,38,11)+"\n";state=navigate(state,"pagedown")}
- expect(output).toContain("counterexample");
- expect(output).toContain("c390dc9");
- expect(render(navigate(state,"k"),38,11)).toContain("#3 Project policy");
+test("minimum size can page through repair and follow task changes", () => {
+  let state = [..."jj\r"].reduce(navigate, initial);
+  let output = "";
+  for (let i = 0; i < 60; i++) {
+    output += render(state, 38, 11) + "\n";
+    state = navigate(state, "pagedown");
+  }
+  expect(output).toContain("counterexample");
+  expect(output).toContain("c390dc9");
+  expect(render(navigate(state, "k"), 38, 11)).toContain("#3 Project policy");
+});
+test("expanded details track task selection and Mermaid stays behind the final frame", () => {
+  expect(show("\rj", 120, 44)).toContain("Inspecting ee0f4d5");
+  expect(show("\rj", 120, 44)).not.toContain("4379789");
+  expect(show("5", 120, 44)).toContain("Task 4 CI 2");
+  expect(show("[5", 120, 44)).not.toContain("Task 4 CI 2");
 });

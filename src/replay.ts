@@ -54,11 +54,28 @@ export const initial = {
   view: 1,
   frame: frames.length - 1,
   scenario: "",
+  selection: "",
   expanded: false,
   scroll: 0,
 };
 export type State = typeof initial;
 export function navigate(s: State, key: string): State {
+  const updated = move(s, key);
+  if (updated.index !== s.index) return { ...updated, selection: "" };
+  const list = inspect(jobs[updated.index], updated).attempts;
+  const i = list.findIndex((a) => a.head === updated.selection);
+  if (key === "left" || key === "right") {
+    const target = (i < 0 ? list.length - 1 : i) + (key === "left" ? -1 : 1);
+    return {
+      ...updated,
+      scroll: 0,
+      selection:
+        list[Math.max(0, Math.min(target, list.length - 1))]?.head ?? "",
+    };
+  }
+  return i < 0 ? { ...updated, selection: "" } : updated;
+}
+function move(s: State, key: string): State {
   const reset = { ...s, scroll: 0 };
   if (/^[1-6]$/.test(key)) return { ...reset, view: Number(key) };
   switch (key) {
