@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.parley/
+.parley-vous/
+__pycache__/
