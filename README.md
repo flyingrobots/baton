@@ -21,7 +21,10 @@ simulations. No key accepts a decision.
 
 Use the arrow keys or `j` and `k` to select a task. Keys `1` through `6`
 switch views. Press Enter on Overview for details. Page Up and Page Down
-scroll the body. Press `q` to exit. Use `bun run preview --human` for a
+scroll the body. Press `?` for help, F2 for session display settings or
+Shift+N for notifications. Replay keys take precedence over generic
+frame shortcuts. Escape dismisses the current overlay or collapses
+details. Press `q` to exit. Use `bun run preview --human` for a
 single plain snapshot.
 
 ## Read the evidence
@@ -51,8 +54,8 @@ corrected contract without changing the replay clock. Enter expands the
 evidence. Moving between tasks follows the selection. Rewinding drops
 an unavailable selection. The stepper always describes the task at the
 current frame. The inspector marks evidence for the selected commit
-with a chevron. In supporting terminals the hashes link to the commit
-or the source comment.
+with a chevron. The expanded card shows the commit URL and available
+source URLs for the selected revision. Press `6` to see the evidence view.
 
 The [correction](https://github.com/flyingrobots/hexagon/pull/31#issuecomment-7709593139)
 became observable at 04:40. The rate limit appeared at 04:48, the
