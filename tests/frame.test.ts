@@ -1,17 +1,26 @@
 import { expect, test } from "bun:test";
-import { createFramedApp } from "@flyingrobots/bijou-tui";
-import { workspace } from "../src/frame";
+import { replayApp } from "../src/frame";
 import { render, initial } from "../src/preview";
 
 test("commit card identifies the selected task", () => {
-  expect(render({ ...initial, index: 2, view: 6 }, 96, 35)).toContain("╭─ Commit · #4");
+  expect(render({ ...initial, index: 2, view: 6 }, 96, 35)).toContain(
+    "╭─ Commit · #4",
+  );
 });
 
 test("frame closes help then details and keeps the replay open", () => {
-  const app = createFramedApp(workspace);
+  const app = replayApp();
   let [model] = app.init();
   function press(key: string) {
-    [model] = app.update({ type: "key", key, ctrl: false, alt: false, shift: false }, model);
+    const [next, commands] = app.update(
+      { type: "key", key, ctrl: false, alt: false, shift: false },
+      model,
+    );
+    model = next;
+    for (const command of commands) {
+      const event = Reflect.apply(command, undefined, []);
+      if (event?.pageId) [model] = app.update(event, model);
+    }
     return model.pageModels.replay;
   }
   expect(press("enter").expanded).toBe(true);

@@ -38,8 +38,9 @@ export function viewport(
   columns: number,
   rows: number,
   color = false,
+  framed = false,
 ) {
-  if (columns < 38 || rows < 11)
+  if (!framed && (columns < 38 || rows < 11))
     return {
       scroll: 0,
       text: clipToWidth("Resize to 38 × 11", Math.max(1, columns - 1)),
@@ -151,6 +152,8 @@ export function viewport(
       add("Draft only · no commit observed");
       return;
     }
+    const width = Math.max(10, columns - 5);
+    const first = body.length;
     const info = commits[focus.head];
     const wrap = (text: string) => {
       let line = "";
@@ -173,15 +176,17 @@ export function viewport(
     };
     const address =
       "https://github.com/flyingrobots/hexagon/commit/" + focus.head;
-    const id = color
-      ? hyperlink(focus.head, address, { ctx, fallback: "text" })
-      : focus.head;
+    const id =
+      color && !framed
+        ? hyperlink(focus.head, address, { ctx, fallback: "text" })
+        : focus.head;
     add(
       paint(
         blue,
         right(
           "Inspecting " + id,
           clock(focus.commit) + (wide ? "  ·  ← → commits" : ""),
+          width,
         ),
       ),
     );
@@ -200,16 +205,43 @@ export function viewport(
       if (!history.length) add("No review evidence yet");
       for (const r of history) {
         const label = r.head === focus.head ? "› " : "  ";
-        const source = color
-          ? hyperlink(r.head, url(job.pr) + "#issuecomment-" + r.source, {
-              ctx,
-              fallback: "text",
-            })
-          : r.head;
+        const source =
+          color && !framed
+            ? hyperlink(r.head, url(job.pr) + "#issuecomment-" + r.source, {
+                ctx,
+                fallback: "text",
+              })
+            : r.head;
         wrap(label + source + "  " + r.text);
       }
     } else if (reviewed) wrap(focus.head + "  Baker Street · READY");
     else add("No review receipt yet");
+    if (framed && (s.expanded || s.view === 6)) {
+      wrap(address);
+      if (job.id === 4)
+        for (const source of new Set(
+          observations(attempts, time, reviewed)
+            .filter((r) => r.head === focus.head)
+            .map((r) => r.source),
+        ))
+          wrap(url(job.pr) + "#issuecomment-" + source);
+    }
+    const lines = body.splice(first);
+    const label = "╭─ Commit · #" + job.id + " ";
+    add(
+      paint(
+        blue,
+        label + "─".repeat(Math.max(0, width + 3 - label.length)) + "╮",
+      ),
+    );
+    for (const line of lines)
+      add(
+        paint(blue, "│ ") +
+          line +
+          " ".repeat(Math.max(0, width - Bun.stringWidth(line))) +
+          paint(blue, " │"),
+      );
+    add(paint(blue, "╰" + "─".repeat(width + 2) + "╯"));
   }
   const checkpoints = ["Draft", "Commit", "CI", "Review", "Merge"];
   const steps = stripAnsi(
@@ -521,13 +553,28 @@ export function viewport(
   }
   if (rows <= 15) summary.splice(1, small ? 1 : 0);
   if (rows <= 15) summary.splice(summary.indexOf(""), 1);
+  if (framed) {
+    footer.length = 0;
+    if (width < 95)
+      footer.push(
+        width < 55
+          ? "? Help  F2 Settings  N Alerts  q Quit"
+          : "↑↓ Task  ←→ Commit  [ ] Time  ? Help  F2 Settings  N Alerts",
+      );
+    if (rows < 11)
+      summary.splice(
+        0,
+        summary.length,
+        clipToWidth(selected + " · " + clock(time), width),
+      );
+  }
   const room = Math.max(1, rows - summary.length - footer.length);
   const stride = Math.min(room, 3);
   const last = Math.max(0, body.length - room);
   const scroll = Math.min(s.scroll, Math.ceil(last / stride));
   const from = Math.min(scroll * stride, last);
   const main = body.slice(from, from + room);
-  if (from + room < body.length)
+  if (!framed && from + room < body.length)
     footer[0] = small ? "PgDn more  ↑↓ task  1–6 view  q quit" : footer[0];
   if (rows > 15) while (main.length < room) main.push("");
   const text = [...summary, ...main, ...footer.map((x) => paint(muted, x))]
