@@ -31,3 +31,14 @@ test("waiting has its own coral ink and preserves plain status", () => {
   expect(plain).toContain("WAITING");
   expect(plain).not.toContain("\x1b");
 });
+
+import { themeContrastRatio } from "@flyingrobots/bijou";
+import { palette } from "../src/theme";
+
+test("text stays legible on the canvas and selected rows", () => {
+  const { paper, selected, ...text } = palette;
+  for (const background of [paper, selected])
+    for (const ink of Object.values(text)) {
+      expect(themeContrastRatio(ink, background)).toBeGreaterThanOrEqual(4.5);
+    }
+});
