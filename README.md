@@ -14,7 +14,7 @@ bun install --frozen-lockfile
 bun run preview
 ```
 
-Start with the completed operation. Press `w` to rewind to a CI wait.
+Use at least 38 columns and 11 rows. Start with the completed operation. Press `w` to rewind to a CI wait.
 Use `[` and `]` to move between snapshots or `f` to return to the finish.
 Press `m` for missing evidence or `d` for a pending decision. Both are
 simulations. No key accepts a decision.

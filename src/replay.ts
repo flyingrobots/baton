@@ -85,9 +85,9 @@ export function navigate(s: State, key: string): State {
     case "\r":
       return { ...reset, expanded: !s.expanded };
     case "pageup":
-      return { ...s, scroll: Math.max(0, s.scroll - 3) };
+      return { ...s, scroll: Math.max(0, s.scroll - 1) };
     case "pagedown":
-      return { ...s, scroll: s.scroll + 3 };
+      return { ...s, scroll: s.scroll + 1 };
     default:
       return s;
   }

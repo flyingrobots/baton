@@ -27,6 +27,20 @@ const green = 82,
   muted = 246;
 
 export function render(s: State, columns: number, rows: number, color = false) {
+  return viewport(s, columns, rows, color).text;
+}
+
+export function viewport(
+  s: State,
+  columns: number,
+  rows: number,
+  color = false,
+) {
+  if (columns < 38 || rows < 11)
+    return {
+      scroll: 0,
+      text: clipToWidth("Resize to 38 × 11", Math.max(1, columns - 1)),
+    };
   const width = Math.max(1, columns - 1);
   const small = width < 65;
   const paint = (tone: number, label: string) =>
@@ -312,12 +326,15 @@ export function render(s: State, columns: number, rows: number, color = false) {
         "w CI wait   m missing evidence   d decision   f finish",
       ];
   const room = Math.max(1, rows - summary.length - footer.length);
-  const from = Math.min(s.scroll, Math.max(0, body.length - room));
+  const stride = Math.min(room, 3);
+  const last = Math.max(0, body.length - room);
+  const scroll = Math.min(s.scroll, Math.ceil(last / stride));
+  const from = Math.min(scroll * stride, last);
   const main = body.slice(from, from + room);
   if (from + room < body.length)
     footer[0] = small ? "PgDn more  ↑↓ task  1–6 view  q quit" : footer[0];
   if (rows > 15) while (main.length < room) main.push("");
-  return [...summary, ...main, ...footer.map((x) => paint(muted, x))]
+  const text = [...summary, ...main, ...footer.map((x) => paint(muted, x))]
     .slice(0, rows)
     .map((line) =>
       Bun.stringWidth(line) <= width
@@ -325,4 +342,5 @@ export function render(s: State, columns: number, rows: number, color = false) {
         : clipToWidth(stripAnsi(line), width),
     )
     .join("\n");
+  return { scroll, text };
 }
