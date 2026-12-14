@@ -43,3 +43,28 @@ receipt times. Neither elapsed time nor a receipt measures worker effort. Close 
 
 Run `bun run check` and `bun test`. See the [roadmap](https://github.com/flyingrobots/baton/issues/21)
 for the later delivery and recovery work. Baton uses the [Apache 2.0 license](LICENSE).
+
+## Inspect a revision
+
+Select task 4 with ↓ twice. Use ← and → to inspect the original or
+corrected contract without changing the replay clock. Enter expands the
+evidence. Moving between tasks follows the selection. Rewinding drops
+an unavailable selection. The stepper always describes the task at the
+current frame. The inspector marks evidence for the selected commit
+with a chevron. In supporting terminals the hashes link to the commit
+or the source comment.
+
+The [correction](https://github.com/flyingrobots/hexagon/pull/31#issuecomment-7709593139)
+became observable at 04:40. The rate limit appeared at 04:48, the
+[review receipt](https://github.com/flyingrobots/hexagon/pull/31#issuecomment-7709632445)
+at 06:06 and the updated Codex result at 06:30. These are offsets from
+the replay start. A recorded verdict describes a historical review.
+Baton makes no merge decision. Percentages use the rounded counts
+captured for this replay and include cached input.
+
+Timeline shows a second chart at completion on wide screens. Bijou Mermaid
+generated the seven interval rows offline. The source and rendered rows
+live together in `src/intervals.json`. The optional `scripts/intervals.ts`
+generator takes the absolute path to Bijou's `seq-gantt-render.ts` under
+Node with the tsx loader and built Pele dependencies. Normal installs
+need only Bun and the checked-in fixture.

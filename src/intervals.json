@@ -1,0 +1,12 @@
+{
+  "source": "gantt\n  dateFormat YYYY-MM-DD HH:mm:ss\n  section Law IV catalog\n    Task 2 draft :t3, 2026-12-14 18:23:44, 107s\n    Task 2 CI 1 :t4, 2026-12-14 18:25:50, 12s\n  section Project policy\n    Task 3 draft :t6, 2026-12-14 18:23:50, 111s\n    Task 3 CI 1 :t7, 2026-12-14 18:26:03, 4s\n  section Architecture facts\n    Task 4 draft :t9, 2026-12-14 18:23:57, 122s\n    Task 4 CI 1 :t10, 2026-12-14 18:26:23, 12s\n    Task 4 CI 2 :t11, 2026-12-14 18:28:25, 6s",
+  "chart": [
+    " Task 2 draft │██████████████████████",
+    " Task 2 CI 1  │                        ███",
+    " Task 3 draft │ ██████████████████████",
+    " Task 3 CI 1  │                           ██",
+    " Task 4 draft │  █████████████████████████",
+    " Task 4 CI 1  │                              ████",
+    " Task 4 CI 2  │                                                      ██"
+  ]
+}

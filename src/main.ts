@@ -30,6 +30,8 @@ if (!stdin.isTTY || !stdout.isTTY || process.argv.includes("--human")) {
     if (text === "q" || (key.ctrl && key.name === "c") || key.name === "escape")
       process.exit();
     const aliases: Record<string, string> = {
+      left: "left",
+      right: "right",
       up: "k",
       down: "j",
       pageup: "pageup",

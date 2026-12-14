@@ -1,3 +1,5 @@
+import intervals from "./intervals.json";
+import { commits, observations } from "./history";
 import {
   stepper,
   progressBar,
@@ -76,9 +78,9 @@ export function viewport(
       ? "Decide whether to retry #4"
       : s.scenario === "m"
         ? "Recheck #4 review evidence"
-        : items.find((i) => !i.merged)!.status +
-          " for #" +
-          items.find((i) => !i.merged)!.job.id;
+        : [
+            ...new Set(items.filter((i) => !i.merged).map((i) => i.status)),
+          ].join(" · ");
   const wide = width >= 78;
   const right = (a: string, b: string, n = width) =>
     a +
@@ -87,7 +89,7 @@ export function viewport(
   const mode = s.scenario ? "SIMULATION" : "REPLAY";
   const heading = paint(
     teal,
-    small ? "BATON HEXAGON P4" : "BATON / HEXAGON · P4",
+    small ? "HEXAGON · Pilot 4" : "BATON / HEXAGON · Pilot 4",
   );
   const summary = [
     right(heading, mode + "  " + clock(time)),
@@ -107,7 +109,7 @@ export function viewport(
       ? [paint(tone, next), "Worker activity unknown"]
       : [
           right(
-            paint(tone, next),
+            paint(tone, "Operation · " + next),
             done ? "Finished 18:31:23 UTC" : "Worker activity unknown",
           ),
         ]),
@@ -133,6 +135,82 @@ export function viewport(
         )
       : "PR #" + pr;
   const title = paint(blue, "› " + selected) + "  " + link(job.pr);
+  const focus = attempts.find((a) => a.head === s.selection) ?? head;
+  function highlight(line: string, active: boolean) {
+    if (!active || !color) return line;
+    const bg = "\x1b[48;2;32;56;59m";
+    return (
+      bg +
+      line.replaceAll("\x1b[0m", "\x1b[0m" + bg) +
+      " ".repeat(Math.max(0, width - Bun.stringWidth(line))) +
+      "\x1b[0m"
+    );
+  }
+  function inspector() {
+    if (!focus) {
+      add("Draft only · no commit observed");
+      return;
+    }
+    const info = commits[focus.head];
+    const wrap = (text: string) => {
+      let line = "";
+      for (let word of text.split(" ")) {
+        if (Bun.stringWidth(word) > width) {
+          if (line) add(line);
+          line = "";
+          while (word.length > width) {
+            add(word.slice(0, width));
+            word = word.slice(width);
+          }
+        }
+        if (line && Bun.stringWidth(line + " " + word) > width) {
+          add(line);
+          line = "";
+        }
+        line += (line ? " " : "") + word;
+      }
+      add(line);
+    };
+    const address =
+      "https://github.com/flyingrobots/hexagon/commit/" + focus.head;
+    const id = color
+      ? hyperlink(focus.head, address, { ctx, fallback: "text" })
+      : focus.head;
+    add(
+      paint(
+        blue,
+        right(
+          "Inspecting " + id,
+          clock(focus.commit) + (wide ? "  ·  ← → commits" : ""),
+        ),
+      ),
+    );
+    if (info) {
+      wrap(info.subject);
+      wrap(
+        info.diff +
+          "  ·  docs/topics/" +
+          info.topic +
+          "/README.md" +
+          (info.index ? "  ·  docs/README.md" : ""),
+      );
+    }
+    if (job.id === 4) {
+      const history = observations(attempts, time, reviewed);
+      if (!history.length) add("No review evidence yet");
+      for (const r of history) {
+        const label = r.head === focus.head ? "› " : "  ";
+        const source = color
+          ? hyperlink(r.head, url(job.pr) + "#issuecomment-" + r.source, {
+              ctx,
+              fallback: "text",
+            })
+          : r.head;
+        wrap(label + source + "  " + r.text);
+      }
+    } else if (reviewed) wrap(focus.head + "  Baker Street · READY");
+    else add("No review receipt yet");
+  }
   const checkpoints = ["Draft", "Commit", "CI", "Review", "Merge"];
   const steps = stripAnsi(
     stepper(
@@ -140,12 +218,31 @@ export function viewport(
       { ctx, current: count },
     ),
   );
+  const parts = steps.split(/ ── /);
+  const slack = width - parts.reduce((n, p) => n + Bun.stringWidth(p), 0);
+  const stretched =
+    wide && parts.length === 5
+      ? parts
+          .map((p, i) =>
+            i === 0
+              ? p
+              : " " +
+                "─".repeat(
+                  Math.floor(slack / 4) - 2 + (i <= slack % 4 ? 1 : 0),
+                ) +
+                " " +
+                p,
+          )
+          .join("")
+      : steps;
   const detail = () =>
     add(
-      title,
+      wide
+        ? right(title, "Task checkpoints · " + (head?.head ?? "draft"))
+        : title,
       paint(
         merged ? green : blue,
-        small ? count + "/5 checkpoints · " + items[s.index].status : steps,
+        small ? count + "/5 checkpoints · " + items[s.index].status : stretched,
       ),
     );
   function taskName(j: typeof job) {
@@ -154,11 +251,12 @@ export function viewport(
     return j === job ? paint(teal, label) : label;
   }
   function timeline() {
+    const ciGlyph = color ? "▄" : "▀";
     const n = width - (wide ? 48 : 12);
     const axis = right("00:00", clock(time), n);
     const mid = Math.floor((n - 5) / 2);
+    if (rows > 31) add("");
     add(
-      "",
       paint(
         muted,
         (wide ? "  TASK                   PR      " : "      ") +
@@ -177,18 +275,20 @@ export function viewport(
         track[position(t)] = paint(hue, symbol);
       };
       const first = item.attempts[0];
-      if (first)
+      if (first && first.commit > j.draft)
         track.fill(paint(teal, "▄"), position(j.draft), position(first.commit));
       else mark(j.draft, teal, "D");
       for (const a of item.attempts) {
-        mark(a.commit, blue, "┃");
-        if (a.start <= time)
+        if (a.start <= time && a.end > time) mark(a.start, amber, "○");
+        if (a.start <= time && a.end <= time && a.end > a.start)
           track.fill(
-            paint(amber, "▀"),
+            paint(amber, ciGlyph),
             position(a.start),
-            position(Math.min(time, a.end)) + 1,
+            Math.max(position(a.start) + 1, position(a.end)),
           );
       }
+      for (const a of item.attempts)
+        mark(a.commit, blue, j === job && a === focus ? "▣" : "┃");
       if (item.reviewed) mark(j.review, purple, "●");
       if (item.merged) mark(j.merge, green, "◆");
       const label = wide
@@ -197,7 +297,7 @@ export function viewport(
       const end = item.merged
         ? paint(green, wide ? "✓ MERGED" : "✓")
         : paint(item.exception ? amber : blue, wide ? item.status : "…");
-      add(label + track.join("") + " " + end);
+      add(highlight(label + track.join("") + " " + end, j === job));
     }
     add(
       ...(wide
@@ -206,13 +306,18 @@ export function viewport(
               "    " +
               paint(blue, "┃ Commit") +
               "    " +
-              paint(amber, "▀ Docs CI") +
+              paint(amber, ciGlyph + " Docs CI") +
               "    " +
               paint(purple, "● Review") +
               "    " +
               paint(green, "◆ Merged"),
           ]
-        : ["▄ Draft → commit   ┃ Commit", "▀ Docs CI   ● Review   ◆ Merged"]),
+        : [
+            paint(teal, "▄ Draft → commit") + paint(blue, "   ┃ Commit"),
+            paint(amber, ciGlyph + " Docs CI") +
+              paint(purple, "   ● Review") +
+              paint(green, "   ◆ Merged"),
+          ]),
     );
   }
   function evidence() {
@@ -255,34 +360,32 @@ export function viewport(
           "00:07   Draft reconciled",
           "Supervisor remained running",
         );
-      if (attempts.length > 1)
-        add(
-          "Repair · unknown layer classification",
-          "must leave coverage incomplete.",
-        );
     }
   }
   switch (s.view) {
     case 1:
-      if (!wide)
-        for (const item of items)
-          add(
-            taskName(item.job) +
-              " " +
-              paint(item.merged ? green : blue, item.status),
-          );
       if (wide) timeline();
-      add("");
+      if (rows >= 35) add("");
       detail();
-      if (s.expanded) evidence();
-      else if (done && wide) usage();
-      else if (!wide) timeline();
-      else
+      if (wide && attempts.length) {
+        const times = attempts
+          .filter((a) => a.end <= time)
+          .map((a) => clock(a.end - a.start));
         add(
-          "",
-          paint(muted, "Last recorded checkpoint"),
-          items[s.index].status + " · " + (head?.head ?? "draft"),
+          paint(
+            muted,
+            "Draft span " +
+              clock(attempts[0].commit - job.draft) +
+              (times.length ? "  Docs CI " + times.join(" + ") : "") +
+              (reviewed ? "  Receipt " + clock(job.review) : "") +
+              (merged ? "  Merged at " + clock(job.merge) : ""),
+          ),
         );
+      }
+      if (done && wide && !s.expanded) usage();
+      if (rows >= 35) add("");
+      inspector();
+      if (s.expanded) evidence();
       break;
     case 2:
       add(
@@ -337,52 +440,87 @@ export function viewport(
     case 5:
       add(title);
       timeline();
+      if (done && wide)
+        add(
+          "",
+          paint(muted, "  Bijou Mermaid · measured intervals · 00:06 to 04:53"),
+          ...intervals.chart.map((line) =>
+            highlight(line, line.startsWith(" Task " + job.id + " ")),
+          ),
+        );
       usage();
       break;
     case 6:
       add(title);
+      inspector();
       evidence();
       break;
   }
   function usage() {
-    add("", paint(muted, "  Token usage · partial"));
+    add(
+      "",
+      paint(
+        muted,
+        wide
+          ? "  Observed token usage · partial · includes cached input"
+          : "Observed token usage · partial",
+      ),
+    );
+    if (!wide) add("Includes cached input");
     if (!done) {
       add("Only final totals were captured.");
       return;
     }
-    const n = width - (wide ? 37 : 14);
-    const segment = (k: number, hue: string) =>
-      paint(hue, "▄".repeat(Math.round((n * k) / 772)));
-    for (const j of jobs)
+    const pool = 772;
+    const sum = jobs.reduce((n, j) => n + j.writerK, pool);
+    const n = width - 46;
+    const row = (name: string, k: number, tint: string, active: boolean) => {
+      const fraction = ((100 * k) / sum).toFixed(1) + "%";
+      const values = "  ~" + k + "k   " + fraction;
       add(
-        (wide ? taskName(j) : "  #" + j.id) +
-          "   " +
-          paint(teal, "~" + j.writerK + "k") +
-          "   " +
-          segment(j.writerK, teal),
+        highlight(
+          name +
+            paint(
+              tint,
+              values +
+                (wide ? "   " + "▄".repeat(Math.round((n * k) / pool)) : ""),
+            ),
+          active,
+        ),
       );
+    };
+    for (const j of jobs)
+      row(
+        wide ? taskName(j) : "#" + j.id + " Writer",
+        j.writerK,
+        teal,
+        j === job,
+      );
+    row("  Pooled reviews".padEnd(wide ? 23 : 16), pool, purple, false);
     add(
-      (wide ? "  Pooled reviews".padEnd(23) : "  PR") +
-        "   " +
-        paint(purple, "~772k") +
-        "   " +
-        segment(772, purple),
-    );
-    add(
-      paint(teal, "  Writer") +
-        "    " +
-        paint(purple, "Pooled reviews") +
-        (wide
-          ? paint(muted, "    ·    Coordinator and remote usage unknown")
-          : ""),
+      paint(
+        muted,
+        wide
+          ? "  ~" +
+              sum.toLocaleString("en-US") +
+              "k observed · 100%    Writer 61.1%   Reviews 38.9%    Other usage unknown"
+          : "~1,985k observed · 100%",
+      ),
     );
   }
   const footer = small
-    ? ["1–6 view  ↑↓ task  [ ] time  q quit", "w wait  m gap  d decide  f end"]
+    ? ["1–6 view  ↑↓ task  ←→ commit  q quit", "w wait  m gap  d decide  f end"]
     : [
-        "↑↓ task   [ ] time   Enter details   PgUp/Dn scroll   q quit",
+        "↑↓ task   ←→ commit   [ ] time   Enter details   PgUp/Dn scroll   q quit",
         "w CI wait   m missing evidence   d decision   f finish",
       ];
+  if (s.view === 1 || s.view === 6) {
+    const context = paint(teal, "Details · " + selected);
+    if (width >= 99) summary[5] = right(summary[5], context);
+    else summary.push(context);
+  }
+  if (rows <= 15) summary.splice(1, small ? 1 : 0);
+  if (rows <= 15) summary.splice(summary.indexOf(""), 1);
   const room = Math.max(1, rows - summary.length - footer.length);
   const stride = Math.min(room, 3);
   const last = Math.max(0, body.length - room);
