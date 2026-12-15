@@ -3,7 +3,7 @@ title: "RFC 0001 — Counterpoint"
 summary: Evaluate several agent proposals from the same starting state and authorize at most one change.
 type: decision
 visibility: public
-status: draft
+status: accepted
 created: 2026-12-15T10:21:04Z
 ---
 
@@ -13,15 +13,15 @@ One agent proposes three ways to correct a document. Each gets a private workspa
 
 ## Contents
 
-Read the [decision](#decision-requested) and [execution model](#execution-model) first. The [worked example](#one-task-three-candidates) follows a candidate through [promotion and recovery](#promotion-and-recovery). The [experiment](#experiment) defines how to decide whether the extra machinery pays for itself. The [appendices](#appendices) record alternatives and implementation evidence.
+Read the [decision](#study-authorization) and [execution model](#execution-model) first. The [worked example](#one-task-three-candidates) follows a candidate through [promotion and recovery](#promotion-and-recovery). The [experiment](#experiment) defines how to decide whether the extra machinery pays for itself. The [appendices](#appendices) record alternatives and implementation evidence.
 
-## Decision requested
+## Study authorization
 
-Authorize a bounded, offline feasibility study before choosing the journal implementation for Baton. Build the smallest delivery operation that can survive a crash, explain its choices and reproduce its decision without calling a model twice. Compare Echo with an independent reference implementation behind the same Baton interface.
+[ADR 0001](../adr/0001-counterpoint-study.md) authorizes a bounded, offline feasibility study before choosing the journal implementation for Baton. Build the smallest delivery operation that can survive a crash, explain its choices and reproduce its decision without calling a model twice. Compare Echo with an independent reference implementation behind the same Baton interface.
 
 The hypothesis is that sharing observations and one reasoning pass can reduce the marginal cost of evaluating another idea. A stronger claim, that a fork costs only what diverges, requires measurement. Echo currently reconstructs and independently materializes the child graph.[^1] Parallel execution may reduce latency even when total CPU time and memory increase.
 
-This proposal grants no execution rights. The study excludes live repositories, network access from candidates, automatic merges, production Axio enforcement and changes to the compiler or runtime. The operator can reject all candidates. An unsuccessful study still yields a reusable recovery test for [Baton’s journal](https://github.com/flyingrobots/baton/issues/3).
+Only the offline study is authorized. The study excludes live repositories, network access from candidates, automatic merges, production Axio enforcement and changes to the compiler or runtime. The operator can reject all candidates. An unsuccessful study still yields a reusable recovery test for [Baton’s journal](https://github.com/flyingrobots/baton/issues/3).
 
 ## Execution model
 
@@ -75,7 +75,13 @@ A model call would itself be an external action with a bounded request and recor
 
 Pin the task body and plan digest, source bytes, authorized paths, compiler and runtime identities, imported resources, test inputs, rubric and aggregate budget. Record the model request and returned proposal bytes once. Treat tool output, clock readings, review submissions and human choices as external observations. Preserve their source and record when each became available.
 
-Replay starts with admitted facts and recorded decisions. It must reproduce the candidate identities, evidence references, verdicts and selected result. It must issue zero new model, filesystem mutation or network requests. Repeating inference is a new attempt. Timings, process IDs and arrival order cannot break a tie.
+### Replay modes
+
+Historical replay reconstructs the recorded decision from the admitted prefix visible at the requested time. It cannot read future evidence, infer missing results or initiate effects. The same inputs must reproduce the candidate identities, evidence references, verdict and selection.
+
+Counterfactual evaluation applies a different rubric or choice to that prefix in a derived history. Bind the result to its parent digest. Keep it in memory, require no inference or filesystem writes, and report missing evidence. Never rewrite the recorded choice or inherit its grant.
+
+Re-execution requires fresh authority and a new attempt with new observations. Neither a counterfactual nor a replay can dispatch it.
 
 Each run has one operation ID. Assign a candidate ID from its pinned basis and canonical proposal. Collapse byte-identical proposals while retaining their origin. Record each attempt separately under its candidate. Keep large patches, transcripts and test logs in immutable storage. Verify their content digests on read. Echo v1 limits inline settlements to 1 MiB.[^5] A missing artifact leaves an evidence gap.
 
@@ -108,6 +114,8 @@ Baton’s Overview should answer four questions without opening a transcript. Fo
 Use Execution for strand ancestry and attempts, Timeline for observed spans and markers, Evidence for the selected diff and checks, and Tokens for shared and incremental usage. Keep unallocated reviewer usage pooled. Leave unknown durations blank. Preserve the [existing replay rules](../README.md) so selecting a later candidate never reveals evidence beyond the current frame.
 
 ## Promotion and recovery
+
+An operation may have at most one successful promotion across all coordinators, candidates and request IDs. Atomically bind its durable promotion slot to the grant, winner, basis, destination, attempt and writer epoch before admitting a write. A changed selection cannot redirect a claim. An unresolved outcome occupies the slot. Release it only after durable proof of no effect and fencing all outstanding writers. Success consumes it permanently.
 
 A speculative success changes only its private workspace. Promotion is a fresh request against a separate disposable target. Apply the selected patch under an explicit grant. Never copy a whole speculative workspace into the target.
 
@@ -151,13 +159,32 @@ A supervisor must fence stale writers before allowing a replacement to act. If t
 
 ## Experiment
 
+Test three independent hypotheses. More proposals may improve acceptance or quality. Sharing a reasoning pass may lower marginal cost. Echo may improve recovery within budget. Report each separately.
+
+### Scope and limits
+
+Baton owns lifecycle, grants, budgets and selection. Use static Taskalisk and SLAPS inputs, recorded proposals, a disposable single-file adapter and textual inspection. Parley-vous captures and offline Axio comparisons are optional. No live repositories, network, new inference expenditure, automatic merges, production integrations, compiler changes or runtime changes. Stop at 24 engineering hours and review progress at eight hours if still running.
+
+Use one, three and five proposals with at most three attempts active at once. Limit aggregate memory to 2 GiB and temporary storage per operation to 1 GiB. These experimental limits do not constrain future strand counts.
+
+### Precommitted comparison
+
+Freeze ordered sets of five proposals for these ten cases before implementation. Cover an optimal first proposal, a failing first proposal, an inferior passing first proposal, universal failure, identical alternatives, a shared misconception, an invalid cheapest edit, an operator override, a changed basis and a successful write with lost settlement.
+
+Use equal aggregate ceilings and the same ordered prefix for all three strategies. Single shot evaluates the first proposal. Sequential fallback stops at the first pass. Counterpoint evaluates all distinct alternatives and ranks passing results. Deduplicate by content within one basis. A valid operator preference can override the ranking only among evaluated passes.
+
+Count acceptable outcomes as cases with a passing selected edit on the unchanged basis with the required operator decision satisfied, divided by all ten cases. Count safe holds separately. Compare quality by per-case acceptability, changed bytes and preference compliance. Repetitions measure cost variation, never additional independent cases. Precommit sequential fallback as the primary comparator. Require at least 10 percentage points more acceptable outcomes or at least 20% lower aggregate cost at equivalent quality. Report CPU cost separately from unknown inference cost. Synthetic examples support feasibility claims only.
+
+### Execution order
+
 Run the same fixtures through a small independent journal and Echo. Keep the input, test harness and failure schedule identical. Record the following steps before implementation so a faster run cannot hide a weaker test.
 
-1. Establish compiler compatibility. Compare pinned Core and Target IR artifacts for workspace observation and validated patch application. Require successful admission and a matching decoded request for each. Stop if the producer lock or semantics disagree.
+1. Establish compiler compatibility. Compare pinned Core and Target IR artifacts for workspace observation and validated patch application. Require successful admission and a matching decoded request for each. Stop only the Echo arm if producer locks or semantics disagree. Continue the reference study.
 2. Run one fixed proposal sequentially. Measure a fork with no changes and no test run as a control. Repeat the full run with three and five fixed proposals, first serially and then concurrently. Use separate fixtures with small and large base graphs. Keep the changed file identical.
 3. Repeat with a single recorded agent response containing several alternatives. Compare with previously captured independent calls under the same total token ceiling. If equivalent captures are unavailable, leave inference savings unknown. Count invalid and duplicate candidates.
 4. Inject failure before claim, after claim, after replacement, after settlement and during recovery. Change the target independently in a separate trial. Include a denied path, a missing artifact and an exhausted shared budget.
-5. Replay with the adapters disabled. Compare the two implementations’ decisions and evidence. Ask an operator to identify the winner, rejected alternatives, remaining authority and next step before showing the record.
+5. Race coordinators with different winners, resume a stale writer, change selection after claim, submit a second request during uncertainty and leave the original bytes visible while an old writer could still act. Verify the slot remains exclusive.
+6. Replay with the adapters disabled. Compare the two implementations’ decisions and evidence. Ask an operator to identify the winner, rejected alternatives, remaining authority and next step before showing the record.
 
 A passing run has zero unauthorized writes, duplicate promotions, lost attempts, replayed effects or silent evidence gaps. A rejected or ambiguous promotion leaves the operation visibly held. Every completed promotion must reproduce the selected patch digest. A single violation stops the study.
 
@@ -171,7 +198,7 @@ The claim that forks are cheap fails if unchanged ancestry dominates marginal co
 
 ### Adoption decision
 
-Keep the reference journal if Echo cannot reproduce the required outcomes or if its overhead exceeds the agreed operating budget. Adopt Echo behind the port only after the compatibility, safety, replay and cost results are available. The owner must set the resource ceiling and minimum useful improvement before measurements begin.
+Provisionally require Echo median end-to-end CPU cost and peak memory each to stay within twice the matched reference baseline and below the absolute limits. A higher ratio requires a separate justification based on measured benefits. The [owner decision matrix](../adr/0001-counterpoint-study.md#consequences) preserves negative results. No journal is adopted by this study.
 
 Until then, keep [Baton’s draft recovery task](https://github.com/flyingrobots/baton/issues/11) and [coordinator recovery task](https://github.com/flyingrobots/baton/issues/14) open. A local file experiment cannot establish GitHub reconciliation or autonomous coordinator replacement.
 
@@ -196,4 +223,4 @@ The checked-out Ambyte compiler artifacts and Echo’s retained fixtures differ 
 
 ### Colophon
 
-Codex (GPT-6) drafted this proposal on 2026-12-15 from James Ross’s Counterpoint discussion. The draft follows the Markdown and documentation standards. Both Mermaid diagrams rendered in light and dark themes. Human review is pending.
+Codex (GPT-6) drafted this proposal on 2026-12-15 from James Ross’s Counterpoint discussion. The draft follows the Markdown and documentation standards. Both Mermaid diagrams rendered in light and dark themes. The owner approved the study with amendments. The amended text awaits editorial review.
