@@ -190,3 +190,19 @@ test("the narrow color key matches the aligned CI interval", () => {
     lines.some((line) => line.includes("#2") && line.includes(amber)),
   ).toBe(true);
 });
+
+test("commit card preserves git log medium metadata and message indentation", () => {
+  const lines = show("j6", 120, 48)
+    .split("\n")
+    .filter((line) => line.startsWith("│ "))
+    .map((line) => line.slice(2, -1).trimEnd());
+  expect(lines.slice(0, 5)).toEqual([
+    "commit ee0f4d5494cbc24ea3271bb74d1a6087a4a53afb",
+    "Author: James Ross <james@flyingrobots.dev>",
+    "Date:   Mon Dec 14 10:25:41 2026 -0800",
+    "",
+    "    docs: define the version 1 HEXAGON project policy",
+  ]);
+  expect(lines).toContain("    Agent-Tool: Codex");
+  expect(lines.join(" ")).toContain("Document direct import restrictions");
+});
