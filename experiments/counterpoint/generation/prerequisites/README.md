@@ -10,6 +10,8 @@ created: 2026-12-15T17:30:00Z
 
 **Gate 1 remains blocked.** Ambyte can reproduce three Echo examples independently. No inspected example supplies the complete claims contract. Gate 0 remains accepted for the two workspace vectors on `echo.dpo@1`. The [original failure](../README.md), missing-adapter control and independent oracle remain unchanged.
 
+The [modern Echo verification](modern-echo.md) follows this historical comparison and tests a separate candidate generation.
+
 ## Target evidence
 
 The comparison used Ambyte `0d43e29c8093dd86d5a077c3e8806530b9c3551a` and Echo `5739b8e785060ab22d64d15849319b36af08bbfa` on production base `d35b68a24e35fa89bec46b2b88e59d343d1e457e`. Compare Ambyte's `fixtures/providers/echo-package/v1` with Echo's `schemas/edict-provider/package/v1`.
