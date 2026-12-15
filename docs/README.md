@@ -69,3 +69,7 @@ extracted from conversation can guide inspection. It cannot grant authority.
 
 The prototype is read-only. Passing the walkthrough does not establish
 autonomous delivery or recovery.
+
+## Proposed experiments
+
+[Counterpoint, RFC 0001](rfcs/0001-counterpoint.md) asks whether an agent can evaluate several proposals from one starting point while retaining a separate decision about which change to apply. The experiment awaits approval.
