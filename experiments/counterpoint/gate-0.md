@@ -59,3 +59,7 @@ If meaning changed, stop for a versioned migration. If Echo lacks support, docum
 Echo's `causal_wal.rs` distinguishes accepted pending from decided applied. The trusted host tests in `crates/warp-core/tests/trusted_runtime_host_loop_tests.rs` inspect pending acceptance after WAL acknowledgement and recover an applied submission following staging and a tick. Those are source observations about that host path. They do not demonstrate a crash boundary for the proposed claims rewrite.
 
 First trace the actual admitted operation to its durable commits. If acceptance and application commit together, test either side and mark pending unreachable on that path. If separate, require a recovered pending record between them. If the boundary cannot be established, report it unknown. Never create a synthetic pending state. No recovery test ran under this authorization.
+
+## Separate reconciliation
+
+The [candidate ledger](reconciliation.md) records the independently frozen expectations, local Echo fixture changes and offline build blocker. Gate 0 remains closed.
