@@ -186,7 +186,7 @@ export function replayApp() {
         const s = model.pageModels.replay;
         const { scroll, last, room } = viewport(
           s,
-          model.columns,
+          model.columns - 1, // Bijou reserves one column for the pane rail.
           model.rows - 2,
           s.color,
           true,
