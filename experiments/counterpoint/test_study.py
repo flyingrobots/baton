@@ -6,8 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
 
-from study import CORPUS, decide, assess, execute, proposal, distance
-from journal import Grant, Journal, Hold, Crash, historical, alternative
+from journal import Crash, Grant, Hold, Journal, alternative, historical
+from study import CORPUS, assess, decide, distance, execute, proposal
 
 
 class Cases(unittest.TestCase):
@@ -150,3 +150,29 @@ class Cases(unittest.TestCase):
         with self.assertRaises(Hold):
             self.j.apply(self.a)
         self.assertEqual(self.file.read_bytes(), b"external")
+
+    def test_truncated_claim(self):
+        import sqlite3
+
+        self.prepare()
+        self.j.claim(self.a)
+        db = sqlite3.connect(self.j.path)
+        with db:
+            db.execute("DELETE FROM events WHERE n=2")
+        db.close()
+        with self.assertRaises(Hold):
+            self.j.claim(self.c)
+
+    def test_replacement_cannot_resume_writer(self):
+        self.prepare()
+        self.j.claim(self.a)
+        with self.assertRaises(Hold):
+            Journal(self.root).apply(self.a)
+
+    def test_missing_patch(self):
+        self.prepare()
+        self.j.claim(self.a)
+        (self.root / self.j.read()[-1]["data"]["candidate"]).unlink()
+        with self.assertRaises(Hold):
+            self.j.apply(self.a)
+        self.assertEqual(self.file.read_bytes(), self.base)

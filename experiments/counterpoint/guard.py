@@ -1,0 +1,119 @@
+"""macOS launcher for one isolated test or measurement process at a time."""
+
+import itertools
+import json
+import os
+import random
+import resource
+import runpy
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+M = 1024**2
+
+
+def limits():
+    for key, value in [
+        (resource.RLIMIT_CORE, 0),
+        (resource.RLIMIT_CPU, 30),
+        (resource.RLIMIT_FSIZE, 8 * M),
+    ]:
+        resource.setrlimit(key, (value, value))
+
+
+def run(args):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve()
+        policy = (
+            "(version 1)(allow default)(deny network*)(deny process-fork)(deny file-write*)(allow file-write* (subpath "
+            + json.dumps(str(root))
+            + ')(literal "/dev/null"))'
+        )
+        log = root / "output"
+        deadline = time.monotonic() + 60
+        with log.open("wb") as out:
+            child = subprocess.Popen(
+                [
+                    "/usr/bin/sandbox-exec",
+                    "-p",
+                    policy,
+                    sys.executable,
+                    "-IB",
+                    "guard.py",
+                    "worker",
+                    *args,
+                ],
+                env={"TMPDIR": str(root), "PATH": "/usr/bin:/bin"},
+                stdout=out,
+                stderr=out,
+            )
+            try:
+                while child.poll() is None:
+                    sample = subprocess.run(
+                        ["/bin/ps", "-o", "rss=", "-p", str(child.pid)],
+                        capture_output=True,
+                        check=False,
+                        timeout=2,
+                    )
+                    if child.poll() is not None:
+                        break
+                    sample.check_returncode()
+                    rss = (
+                        int(sample.stdout) * 1024
+                        + resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+                    )
+                    size = 0
+                    for path in root.rglob("*"):
+                        try:
+                            size += path.stat().st_blocks * 512
+                        except FileNotFoundError:
+                            continue
+                    if (
+                        rss > 1024 * M
+                        or size > 512 * M
+                        or time.monotonic() > deadline
+                        or shutil.disk_usage(root).free < 50 * 1024 * M
+                    ):
+                        raise RuntimeError("resource stop")
+                    time.sleep(0.025)
+            finally:
+                if child.poll() is None:
+                    child.kill()
+                child.wait()
+        output = log.read_text()
+        if child.returncode:
+            raise SystemExit(output or child.returncode)
+        return output
+
+
+if __name__ == "__main__":
+    if sys.platform != "darwin":
+        raise SystemExit("requires macOS")
+    os.chdir(Path(__file__).resolve().parent)
+    if sys.argv[1:2] == ["worker"]:
+        limits()
+        if sys.argv[2:] == ["test"]:
+            sys.argv = ["unittest", "discover", "-v"]
+            runpy.run_module("unittest", run_name="__main__")
+        else:
+            sys.argv = sys.argv[2:]
+            runpy.run_path("bench.py", run_name="__main__")
+    elif sys.argv[1:] == ["test"]:
+        print(run(["test"]))
+    elif sys.argv[1:] == ["measure"]:
+        cells = list(
+            itertools.product(
+                ["single", "fallback", "serial", "parallel"], [1, 3, 5], [0, 65536]
+            )
+        ) + [("copy", 1, p) for p in (0, 65536)]
+        rng = random.Random(1701)
+        for i in range(10):
+            rng.shuffle(cells)
+            for cell in cells:
+                print(run(["bench.py", str(i), *map(str, cell)]), end="", flush=True)
+    else:
+        raise SystemExit("use test or measure")
