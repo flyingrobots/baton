@@ -115,3 +115,11 @@ test("only writers split by task and token amounts disappear on rewind", () => {
     expect(screen).not.toMatch(/\d+k/);
   }
 });
+
+test("Timeline groups observed spans on the Bijou UTC axis", () => {
+  const screen = render(navigate(initial, "5"), 150, 35);
+  expect(screen).toContain("18:23:44");
+  expect(screen).toContain("Draft 107s");
+  expect(screen).toContain("◆");
+  expect(screen).toContain("18:31:23");
+});
