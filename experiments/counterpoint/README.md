@@ -68,3 +68,21 @@ _Listing 1. The launcher stops on failure and reports the retained scratch direc
 The [raw batches](measurements.ndjson) store choice, acceptance, byte cost and unique attempt count in corpus order. A choice on the drift case is a recommendation only. The [summary](medians.csv) reports maximum worker RSS, median CPU, elapsed time and retained logical file sizes counted once per hard-linked target. Extra columns divide the difference from width one by the number of additional positions. Zero at width one denotes the baseline. A negative single-shot difference reflects timing noise.
 
 The [owner decision](../../docs/adr/0001-counterpoint-study.md) remains in force. The study finished before the eight-hour checkpoint. Keep Baton issues 11 and 14 open.
+
+## Replication with independent quality scoring
+
+The first run informed the [editorial rubric](protocol.md#second-comparison), frozen at commit `3083b80` before the second run. All 520 [replication batches](replication.ndjson) reproduced the original case outcomes, choices, edit costs and attempt counts. Table 3 gives best acceptable selections divided by cases with a solution available in the prefix. A skipped solution counts as a miss.
+
+| Strategy | One | Three | Five |
+| --- | ---: | ---: | ---: |
+| Single shot | 4/4 | 2/6 | 2/7 |
+| Sequential fallback | 4/4 | 4/6 | 3/7 |
+| Ranked, serial or parallel | 4/4 | 6/6 | 7/7 |
+
+_Table 3. Both A and E earn full credit when available and allowed. A higher width can raise the quality standard._
+
+Reject, correlated failure and drift have no acceptable option at any width. Override also drops out at widths one and three. Fail-first and cheapest-invalid drop out at width one. At width three both fallback and ranking accepted six cases. Ranking improved the label in inferior and lost-settlement. At width five it also improved fail-first and honored the override. Among the six cases both accepted at width five, ranking scored six best selections and fallback three.
+
+The [replication measurements](replication.csv) show 43–57% higher median total CPU for parallel ranking than fallback at width five. No equivalent-quality savings claim follows. The [retrospective grades](grades.ndjson) cost 0.676 ms CPU and 0.6865 ms elapsed in total across 30 grading passes, excluding input parsing and output serialization. These costs stay outside strategy timings. Reproduce the scores with `python3 -B quality.py < replication.ndjson`. Timing fields vary. The expanded suite passed 16 tests.
+
+The scorer uses link wording independently of edit distance, but the same few labels recur across cases. This result supports a comparison on unseen material with a rubric chosen before seeing proposals. It does not establish a general benefit for agent work.
