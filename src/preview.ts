@@ -1,6 +1,9 @@
-import intervals from "./intervals.json";
+import { renderGanttToSurface } from "@flyingrobots/bijou/gantt";
+import { timelineInput } from "./timeline";
+import { tokenFlow } from "./tokens";
 import { commits, observations } from "./history";
 import {
+  tabs,
   stepper,
   progressBar,
   stripAnsi,
@@ -11,13 +14,14 @@ import { context, palette, rgb } from "./theme";
 import { jobs, inspect, type State } from "./replay";
 export { initial, navigate } from "./replay";
 const ctx = { ...context, mode: "static" as const };
-const views = [
+export const views = [
   "Overview",
   "Plan",
   "Tasks",
   "Execution",
   "Timeline",
   "Evidence",
+  "Tokens",
 ];
 const clock = (seconds: number) =>
   new Date(seconds * 1000).toISOString().slice(14, 19);
@@ -44,6 +48,8 @@ export function viewport(
   if (framed ? columns < 37 || rows < 9 : columns < 38 || rows < 11)
     return {
       scroll: 0,
+      room: 1,
+      last: 0,
       text: clipToWidth("Resize to 38 × 11", Math.max(1, columns - 1)),
     };
   const width = Math.max(1, columns - 1);
@@ -93,6 +99,19 @@ export function viewport(
     teal,
     small ? "HEXAGON · Pilot 4" : "BATON / HEXAGON · Pilot 4",
   );
+  const separator = width >= 90 ? " │ " : "│";
+  const strip = (compact: boolean) =>
+    tabs(
+      views.map((name, i) => ({
+        label: String(i + 1) + (compact && i + 1 !== s.view ? "" : " " + name),
+      })),
+      { ctx: { ...ctx, mode: "pipe" }, active: s.view - 1, separator },
+    );
+  const full = strip(false);
+  const labels = (full.length <= width ? full : strip(true)).split(separator);
+  const tabBar = labels
+    .map((label, i) => paint(i + 1 === s.view ? teal : muted, label))
+    .join(paint(muted, separator));
   const summary = [
     right(heading, mode + "  " + clock(time)),
     ...(small
@@ -108,21 +127,18 @@ export function viewport(
         ]),
     bar(pct, width - 6, tone) + "  " + (pct + "%").padStart(4),
     ...(small
-      ? [paint(tone, next), "Worker activity unknown"]
+      ? [
+          paint(tone, "Next · " + next),
+          done ? "Finished 18:31:23 UTC" : "Worker activity unknown",
+        ]
       : [
           right(
-            paint(tone, "Operation · " + next),
+            paint(tone, "Next · " + next),
             done ? "Finished 18:31:23 UTC" : "Worker activity unknown",
           ),
         ]),
     "",
-    small
-      ? s.view + " / 6   " + views[s.view - 1]
-      : views
-          .map((v, i) =>
-            paint(s.view === i + 1 ? teal : muted, i + 1 + " " + v),
-          )
-          .join("  "),
+    tabBar,
   ];
   const body: string[] = [];
   const add = (...lines: string[]) => body.push(...lines);
@@ -156,43 +172,42 @@ export function viewport(
     const width = Math.max(10, columns - 5);
     const first = body.length;
     const info = commits[focus.head];
-    const wrap = (text: string) => {
+    const wrap = (text: string, indent = "") => {
+      const limit = width - indent.length;
+      const emit = (value: string) => add(indent + value);
       let line = "";
       for (let word of text.split(" ")) {
-        if (Bun.stringWidth(word) > width) {
-          if (line) add(line);
+        if (Bun.stringWidth(word) > limit) {
+          if (line) emit(line);
           line = "";
-          while (word.length > width) {
-            add(word.slice(0, width));
-            word = word.slice(width);
+          while (word.length > limit) {
+            emit(word.slice(0, limit));
+            word = word.slice(limit);
           }
         }
-        if (line && Bun.stringWidth(line + " " + word) > width) {
-          add(line);
+        if (line && Bun.stringWidth(line + " " + word) > limit) {
+          emit(line);
           line = "";
         }
         line += (line ? " " : "") + word;
       }
-      add(line);
+      emit(line);
     };
-    const address =
-      "https://github.com/flyingrobots/hexagon/commit/" + focus.head;
-    const id =
-      color && !framed
-        ? hyperlink(focus.head, address, { ctx, fallback: "text" })
-        : focus.head;
-    add(
-      paint(
-        blue,
-        right(
-          "Inspecting " + id,
-          clock(focus.commit) + (wide ? "  ·  ← → commits" : ""),
-          width,
-        ),
-      ),
-    );
+    const sha = info?.sha ?? focus.head;
+    const address = "https://github.com/flyingrobots/hexagon/commit/" + sha;
+    if (width >= 47) {
+      const id =
+        color && !framed
+          ? hyperlink(sha, address, { ctx, fallback: "text" })
+          : sha;
+      add(paint(blue, "commit " + id));
+    } else wrap("commit " + sha);
     if (info) {
-      wrap(info.subject);
+      wrap("Author: " + info.author);
+      wrap("Date:   " + info.date);
+      add("");
+      for (const line of info.message.split("\n")) wrap(line, "    ");
+      add("");
       wrap(
         info.diff +
           "  ·  docs/topics/" +
@@ -217,7 +232,7 @@ export function viewport(
       }
     } else if (reviewed) wrap(focus.head + "  Baker Street · READY");
     else add("No review receipt yet");
-    if (framed && (s.expanded || s.view === 6)) {
+    if (framed) {
       wrap(address);
       if (job.id === 4)
         for (const source of new Set(
@@ -228,7 +243,12 @@ export function viewport(
           wrap(url(job.pr) + "#issuecomment-" + source);
     }
     const lines = body.splice(first);
-    const label = "╭─ Commit · #" + job.id + " ";
+    const label =
+      "╭─ Commit · #" +
+      job.id +
+      " · " +
+      clock(focus.commit) +
+      (wide ? " · ← → commits " : " ");
     add(
       paint(
         muted,
@@ -284,74 +304,67 @@ export function viewport(
     return j === job ? paint(teal, label) : label;
   }
   function timeline() {
+    const { source, gantt } = timelineInput(s);
+    if (!Object.keys(gantt.intervals).length) {
+      add("No events observed");
+      return;
+    }
     const ciGlyph = color ? "▄" : "▀";
-    const n = width - (wide ? 48 : 12);
-    const axis = right("00:00", clock(time), n);
-    const mid = Math.floor((n - 5) / 2);
-    if (rows > 31) add("");
-    add(
-      paint(
-        muted,
-        (wide ? "  TASK                   PR      " : "      ") +
-          (n >= 20
-            ? axis.slice(0, mid) +
-              clock(Math.floor(time / 2)) +
-              axis.slice(mid + 5)
-            : axis),
-      ),
-    );
-    for (const item of items) {
-      const j = item.job;
-      const track = Array<string>(n).fill(" ");
-      const position = (t: number) => Math.floor((t / time) * (n - 1));
-      const mark = (t: number, hue: string, symbol: string) => {
-        track[position(t)] = paint(hue, symbol);
-      };
-      const first = item.attempts[0];
-      if (first && first.commit > j.draft)
-        track.fill(paint(teal, "▄"), position(j.draft), position(first.commit));
-      else mark(j.draft, teal, "D");
-      for (const a of item.attempts) {
-        if (a.start <= time && a.end > time) mark(a.start, amber, "○");
-        if (a.start <= time && a.end <= time && a.end > a.start)
-          track.fill(
-            paint(amber, ciGlyph),
-            position(a.start),
-            Math.max(position(a.start) + 1, position(a.end)),
-          );
+    const { surface, geometry } = renderGanttToSurface(source, {
+      width,
+      gantt,
+      ctx,
+    });
+    const markers = new Map<string, string>();
+    for (const [id, cell] of geometry ?? []) {
+      const symbol =
+        cell.phase === "Draft"
+          ? "○"
+          : cell.phase.startsWith("CI")
+            ? "◷"
+            : cell.phase === "Review"
+              ? "●"
+              : cell.phase === "Merged"
+                ? "◆"
+                : id === gantt.selected
+                  ? "▣"
+                  : "┃";
+      markers.set(cell.x + "," + cell.y, symbol);
+    }
+    add(paint(muted, "Observed time · UTC"));
+    for (let y = 0; y < surface.height; y++) {
+      let line = "",
+        lastTone = "";
+      for (let x = 0; x < surface.width; x++) {
+        const cell = surface.get(x, y);
+        const glyph = /[█▓▒░]/.test(cell.char)
+          ? cell.fg === palette.amber
+            ? ciGlyph
+            : "▄"
+          : cell.char === "◆"
+            ? (markers.get(x + "," + y) ?? cell.char)
+            : cell.char;
+        const tone = typeof cell.fg === "string" && color ? cell.fg : "";
+        if (tone !== lastTone) {
+          if (lastTone) line += "\x1b[0m";
+          if (tone) line += "\x1b[38;2;" + rgb(tone) + "m";
+          lastTone = tone;
+        }
+        line += glyph;
       }
-      for (const a of item.attempts)
-        mark(a.commit, blue, j === job && a === focus ? "▣" : "┃");
-      if (item.reviewed) mark(j.review, purple, "●");
-      if (item.merged) mark(j.merge, green, "◆");
-      const label = wide
-        ? taskName(j) + "  " + link(j.pr) + "  "
-        : (j === job ? "› " : "  ") + "#" + j.id + "  ";
-      const end = item.merged
-        ? paint(green, wide ? "✓ MERGED" : "✓")
-        : paint(item.exception ? amber : coral, wide ? item.status : "…");
-      add(highlight(label + track.join("") + " " + end, j === job));
+      if (lastTone) line += "\x1b[0m";
+      add(line);
     }
     add(
-      ...(wide
-        ? [
-            paint(teal, "  ▄ Draft → commit") +
-              "    " +
-              paint(blue, "┃ Commit") +
-              "    " +
-              paint(amber, ciGlyph + " Docs CI") +
-              "    " +
-              paint(purple, "● Review") +
-              "    " +
-              paint(green, "◆ Merged"),
-          ]
-        : [
-            paint(teal, "▄ Draft → commit") + paint(blue, "   ┃ Commit"),
-            paint(amber, ciGlyph + " Docs CI") +
-              paint(purple, "   ● Review") +
-              paint(green, "   ◆ Merged"),
-          ]),
+      paint(teal, "▄ Draft → commit") +
+        "   " +
+        paint(amber, ciGlyph + " Docs CI"),
+      paint(teal, "○ Draft   ") + paint(amber, "◷ CI started"),
+      paint(blue, "┃ Commit   ") +
+        paint(purple, "● Review") +
+        paint(green, "   ◆ Merged"),
     );
+    if (focus) add("▣ Selected commit " + focus.head);
   }
   function evidence() {
     add(clock(job.draft) + "   Draft opened");
@@ -380,45 +393,48 @@ export function viewport(
             : "Retry requires a decision",
         ),
       );
-    if (s.expanded || s.view === 6) {
+    add(
+      "",
+      ...(url(job.pr).match(new RegExp(".{1," + width + "}", "g")) ?? []),
+      "GitHub · 14 Dec 2026 · UTC",
+      "Offsets from 18:23:38",
+    );
+    if (job.id === 2)
       add(
-        "",
-        url(job.pr),
-        "GitHub · 14 Dec 2026 · UTC",
-        "Offsets from 18:23:38",
+        "00:00   Scheduler interrupted",
+        "00:07   Draft reconciled",
+        "Supervisor remained running",
       );
-      if (job.id === 2)
-        add(
-          "00:00   Scheduler interrupted",
-          "00:07   Draft reconciled",
-          "Supervisor remained running",
-        );
-    }
   }
   switch (s.view) {
     case 1:
-      if (wide) timeline();
-      if (rows >= 35) add("");
-      detail();
-      if (wide && attempts.length) {
-        const times = attempts
-          .filter((a) => a.end <= time)
-          .map((a) => clock(a.end - a.start));
+      add(
+        paint(
+          teal,
+          rows <= 15 ? "Current work · Ship 3 contracts" : "Current work",
+        ),
+      );
+      for (const item of items) {
         add(
-          paint(
-            muted,
-            "Draft span " +
-              clock(attempts[0].commit - job.draft) +
-              (times.length ? "  Docs CI " + times.join(" + ") : "") +
-              (reviewed ? "  Receipt " + clock(job.review) : "") +
-              (merged ? "  Merged at " + clock(job.merge) : ""),
+          highlight(
+            right(taskName(item.job).trimEnd(), item.status),
+            item.job === job,
           ),
         );
       }
-      if (done && wide && !s.expanded) usage();
-      if (rows >= 35) add("");
-      inspector();
-      if (s.expanded) evidence();
+      add(
+        "",
+        paint(
+          tone,
+          "Intervention · " +
+            (s.scenario === "d"
+              ? "Retry decision"
+              : s.scenario === "m"
+                ? "Verify review"
+                : "None requested"),
+        ),
+      );
+
       break;
     case 2:
       add(
@@ -473,15 +489,24 @@ export function viewport(
     case 5:
       add(title);
       timeline();
-      if (done && wide)
+
+      if (attempts.length)
+        add("Draft span " + clock(attempts[0].commit - job.draft));
+      for (const [i, a] of attempts.entries())
+        if (a.end <= time)
+          add("Docs CI " + (i + 1) + " · " + clock(a.end - a.start));
+      if (reviewed) add("Receipt " + clock(job.review));
+      if (merged) add("Merged at " + clock(job.merge));
+      break;
+    case 7:
+      add(title);
+      if (done)
         add(
-          "",
-          paint(muted, "  Bijou Mermaid · measured intervals · 00:06 to 04:53"),
-          ...intervals.chart.map((line) =>
-            highlight(line, line.startsWith(" Task " + job.id + " ")),
+          ...tokenFlow(width, s.index, (review, text) =>
+            paint(review ? purple : teal, text),
           ),
         );
-      usage();
+      else add("Only final totals were captured.");
       break;
     case 6:
       add(title);
@@ -489,96 +514,53 @@ export function viewport(
       evidence();
       break;
   }
-  function usage() {
-    add(
-      "",
-      paint(
-        muted,
-        wide
-          ? "  Observed token usage · partial · includes cached input"
-          : "Observed token usage · partial",
-      ),
-    );
-    if (!wide) add("Includes cached input");
-    if (!done) {
-      add("Only final totals were captured.");
-      return;
-    }
-    const pool = 772;
-    const sum = jobs.reduce((n, j) => n + j.writerK, pool);
-    const n = width - 46;
-    const row = (name: string, k: number, tint: string, active: boolean) => {
-      const fraction = ((100 * k) / sum).toFixed(1) + "%";
-      const values = "  ~" + k + "k   " + fraction;
-      add(
-        highlight(
-          name +
-            paint(
-              tint,
-              values +
-                (wide ? "   " + "▄".repeat(Math.round((n * k) / pool)) : ""),
-            ),
-          active,
-        ),
-      );
-    };
-    for (const j of jobs)
-      row(
-        wide ? taskName(j) : "#" + j.id + " Writer",
-        j.writerK,
-        teal,
-        j === job,
-      );
-    row("  Pooled reviews".padEnd(wide ? 23 : 16), pool, purple, false);
-    add(
-      paint(
-        muted,
-        wide
-          ? "  ~" +
-              sum.toLocaleString("en-US") +
-              "k observed · 100%    Writer 61.1%   Reviews 38.9%    Other usage unknown"
-          : "~1,985k observed · 100%",
-      ),
-    );
-  }
   const footer = small
-    ? ["1–6 view  ↑↓ task  ←→ commit  q quit", "w wait  m gap  d decide  f end"]
+    ? ["1–7 view  ↑↓ task  ←→ commit  q quit", "w wait  m gap  d decide  f end"]
     : [
         "↑↓ task   ←→ commit   [ ] time   Enter details   PgUp/Dn scroll   q quit",
         "w CI wait   m missing evidence   d decision   f finish",
       ];
   if (s.view === 1 || s.view === 6) {
-    const context = paint(teal, "Details · " + selected);
-    if (width >= 99) summary[5] = right(summary[5], context);
+    const context = paint(teal, "Selected · " + selected);
+    if (width >= 118) summary[5] = right(summary[5], context);
     else summary.push(context);
   }
-  if (rows <= 15) summary.splice(1, small ? 1 : 0);
-  if (rows <= 15) summary.splice(summary.indexOf(""), 1);
+  if (rows <= 15)
+    summary.splice(
+      0,
+      summary.length,
+      right(mode + " · " + clock(time), done ? "" : "Workers unknown"),
+      tabBar,
+      paint(tone, state + "   " + total + "/3 merged   " + pct + "%"),
+      clipToWidth(selected, width),
+      paint(tone, "Next · " + next),
+    );
   if (framed) {
     footer.length = 0;
     if (width < 95)
       footer.push(
-        width < 55
-          ? "? Help  F2 Settings  N Alerts  q Quit"
+        width < 60
+          ? "? Help  F2 Settings N Alerts  q Exit"
           : "↑↓ Task  ←→ Commit  [ ] Time  ? Help  F2 Settings  N Alerts",
       );
-    if (rows < 11)
-      summary.splice(
-        0,
-        summary.length,
-        mode + " · " + views[s.view - 1] + " · " + clock(time),
-        clipToWidth(selected, width),
-        paint(tone, next),
-      );
   }
-  const room = Math.max(1, rows - summary.length - footer.length);
-  const stride = Math.min(room, 3);
+
+  const available = Math.max(1, rows - summary.length - footer.length);
+  const overflow = body.length > available;
+  const room = Math.max(1, available - Number(overflow));
   const last = Math.max(0, body.length - room);
-  const scroll = Math.min(s.scroll, Math.ceil(last / stride));
-  const from = Math.min(scroll * stride, last);
-  const main = body.slice(from, from + room);
-  if (!framed && from + room < body.length)
-    footer[0] = small ? "PgDn more  ↑↓ task  1–6 view  q quit" : footer[0];
+  const scroll = Math.min(s.scroll, last);
+  const main = body.slice(scroll, scroll + room);
+  if (overflow)
+    footer.unshift(
+      (scroll ? "↑ PgUp  " : "") +
+        (scroll + 1) +
+        "–" +
+        (scroll + room) +
+        "/" +
+        body.length +
+        (scroll < last ? "  PgDn ↓" : ""),
+    );
   if (rows > 15) while (main.length < room) main.push("");
   const text = [...summary, ...main, ...footer.map((x) => paint(muted, x))]
     .slice(0, rows)
@@ -588,5 +570,5 @@ export function viewport(
         : clipToWidth(stripAnsi(line), width),
     )
     .join("\n");
-  return { scroll, text };
+  return { scroll, text, room, last };
 }

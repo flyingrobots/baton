@@ -19,17 +19,19 @@ Use `[` and `]` to move between snapshots or `f` to return to the finish.
 Press `m` for missing evidence or `d` for a pending decision. Both are
 simulations. No key accepts a decision.
 
-Use the arrow keys or `j` and `k` to select a task. Keys `1` through `6`
-switch views. Press Enter on Overview for details. Page Up and Page Down
-scroll the body. Press `?` for help, F2 for session display settings or
+Use the arrow keys or `j` and `k` to select a task. Click a tab or use keys `1` through `7`
+to switch views. Press Enter to open Evidence and Escape to return. Scroll
+with a wheel or trackpad, or press Page Up and Page Down. The arrows
+beside the visible row range show where more content is available.
+Press `?` for help, F2 for session display settings or
 Shift+N for notifications. Replay keys take precedence over generic
-frame shortcuts. Escape dismisses the current overlay or collapses
+frame shortcuts. Escape dismisses the current overlay or closes
 details. Press `q` to exit. Use `bun run preview --human` for a
 single plain snapshot.
 
 ## Read the evidence
 
-The [operator specification](docs/README.md) defines the six views.
+The [operator specification](docs/README.md) defines the seven views.
 The replay starts on 14 December 2026 at 18:23:38 UTC. GitHub supplied
 drafts, commit timestamps, documentation checks, review receipts and
 merges. Pilot records supplied scheduler events and approximate token
@@ -49,12 +51,16 @@ for the later delivery and recovery work. Baton uses the [Apache 2.0 license](LI
 
 ## Inspect a revision
 
+The card opens with the original `git log` entry, including the full hash,
+author, date with UTC offset, message and trailers. The replay stores these
+entries offline and wraps long lines to fit the terminal.
+
 Select task 4 with ↓ twice. Use ← and → to inspect the original or
-corrected contract without changing the replay clock. Enter expands the
+corrected contract without changing the replay clock. Enter opens the
 evidence. Moving between tasks follows the selection. Rewinding drops
 an unavailable selection. The stepper always describes the task at the
 current frame. The inspector marks evidence for the selected commit
-with a chevron. The expanded card shows the commit URL and available
+with a chevron. The interactive card shows the commit URL and available
 source URLs for the selected revision. Press `6` to see the evidence view.
 
 The [correction](https://github.com/flyingrobots/hexagon/pull/31#issuecomment-7709593139)
@@ -65,9 +71,9 @@ the replay start. A recorded verdict describes a historical review.
 Baton makes no merge decision. Percentages use the rounded counts
 captured for this replay and include cached input.
 
-Timeline shows a second chart at completion on wide screens. Bijou Mermaid
-generated the seven interval rows offline. The source and rendered rows
-live together in `src/intervals.json`. The optional `scripts/intervals.ts`
-generator takes the absolute path to Bijou's `seq-gantt-render.ts` under
-Node with the tsx loader and built Pele dependencies. Normal installs
-need only Bun and the checked-in fixture.
+## Read the token flow
+
+Press `7` at the final snapshot. The Sankey diagram divides the observed
+total into writers and pooled reviews. Band thickness represents the share
+of the total. The labels give the rounded counts. Only the writer records
+identify individual tasks. Other usage remains unknown.

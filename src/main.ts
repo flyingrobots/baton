@@ -9,5 +9,5 @@ if (
 ) {
   console.log(render(initial, process.stdout.columns || 100, 40));
 } else {
-  await run(replayApp(), { ctx: workspace.ctx });
+  await run(replayApp(), { ctx: workspace.ctx, mouse: true });
 }

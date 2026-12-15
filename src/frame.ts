@@ -4,7 +4,7 @@ import {
   type CreateFramedAppOptions,
 } from "@flyingrobots/bijou-tui";
 import { context, finishSurface } from "./theme";
-import { initial, navigate, viewport } from "./preview";
+import { initial, navigate, viewport, views } from "./preview";
 
 const start = { ...initial, color: process.env.NO_COLOR === undefined };
 type Action = { type: "replay"; key: string };
@@ -18,20 +18,15 @@ const actions = [
   ["right", "Next commit"],
   ["[", "Earlier frame"],
   ["]", "Later frame"],
-  ["enter", "Toggle details", "\r"],
-  ["escape", "Close details"],
+  ["enter", "Toggle evidence", "\r"],
+  ["escape", "Back from evidence"],
   ["pageup", "Page up"],
   ["pagedown", "Page down"],
   ["w", "CI wait"],
   ["m", "Missing evidence"],
   ["d", "Decision"],
   ["f", "Finish replay"],
-  ["1", "Overview"],
-  ["2", "Plan"],
-  ["3", "Tasks"],
-  ["4", "Execution"],
-  ["5", "Timeline"],
-  ["6", "Evidence"],
+  ...views.map((label, i) => [String(i + 1), label]),
 ];
 for (const [key, label, alias] of actions)
   keys.bind(key, label, { type: "replay", key: alias ?? key });
@@ -72,11 +67,6 @@ export const workspace: CreateFramedAppOptions<typeof start, Action> = {
       update(msg, s) {
         if (msg.type !== "replay") return [s, []];
         if (msg.key === "color") return [{ ...s, color: !s.color }, []];
-        if (msg.key === "escape")
-          return [
-            { ...s, expanded: false, scroll: s.expanded ? 0 : s.scroll },
-            [],
-          ];
         return [{ ...s, ...navigate(s, msg.key) }, []];
       },
       layout: (s) => ({
@@ -112,7 +102,7 @@ export function replayApp() {
   const update: typeof app.update = (msg, model) => {
     if (
       "type" in msg &&
-      msg.type === "key" &&
+      (msg.type === "key" || msg.type === "mouse") &&
       model.helpOpen &&
       !model.settingsOpen &&
       !model.notificationCenterOpen &&
@@ -122,6 +112,8 @@ export function replayApp() {
       const page = Math.max(1, model.rows - 2);
       const last = Math.max(0, helpLines.length - page);
       const steps: Record<string, number> = {
+        "scroll-down": 1,
+        "scroll-up": -1,
         down: 1,
         j: 1,
         up: -1,
@@ -133,7 +125,7 @@ export function replayApp() {
         g: -last,
         G: last,
       };
-      const delta = steps[msg.key];
+      const delta = steps[msg.type === "key" ? msg.key : msg.action];
       if (typeof delta === "number") {
         const helpScrollY = Math.max(
           0,
@@ -152,25 +144,62 @@ export function replayApp() {
         wrapPageMsg("replay", { type: "replay", key: "escape" } as Action),
         model,
       );
-    if (
-      "type" in msg &&
-      msg.type === "key" &&
-      (msg.key === "pageup" || msg.key === "pagedown") &&
-      activeFrameLayer(model).kind === "workspace"
-    ) {
-      const s = model.pageModels.replay;
-      const scroll = viewport(
-        s,
-        model.columns - 1,
-        model.rows - 2,
-        s.color,
-        true,
-      ).scroll;
-      if (scroll !== s.scroll)
-        model = {
-          ...model,
-          pageModels: { ...model.pageModels, replay: { ...s, scroll } },
+
+    if ("type" in msg && activeFrameLayer(model).kind === "workspace") {
+      if (
+        msg.type === "mouse" &&
+        msg.action === "press" &&
+        msg.button === "left"
+      ) {
+        // Read the rendered row so frame gutters and compact tabs share hit targets.
+        const surface = app.view(model);
+        if ("cells" in surface && msg.row >= 0 && msg.row < surface.height) {
+          const line = Array.from(
+            { length: surface.width },
+            (_, x) => surface.get(x, msg.row).char,
+          ).join("");
+          const active = model.pageModels.replay.view;
+          if (line.includes("[" + active + " " + views[active - 1] + "]")) {
+            for (const match of Array.from(
+              line.matchAll(/\[?([1-7])(?: [A-Za-z]+)?\]?/g),
+            ).slice(0, views.length)) {
+              if (
+                msg.col >= match.index &&
+                msg.col < match.index + match[0].length
+              )
+                return app.update(
+                  wrapPageMsg("replay", {
+                    type: "replay",
+                    key: match[1],
+                  } as Action),
+                  model,
+                );
+            }
+          }
+        }
+      }
+      const direction =
+        msg.type === "mouse" ? msg.action : msg.type === "key" ? msg.key : "";
+      if (
+        ["scroll-up", "scroll-down", "pageup", "pagedown"].includes(direction)
+      ) {
+        const s = model.pageModels.replay;
+        const { scroll, last, room } = viewport(
+          s,
+          model.columns, // The single pane receives the full width, including its rail.
+          model.rows - 2,
+          s.color,
+          true,
+        );
+        const delta =
+          (direction.endsWith("down") ? 1 : -1) *
+          (msg.type === "mouse" ? 1 : room);
+        const replay = {
+          ...s,
+          scroll: Math.max(0, Math.min(last, scroll + delta)),
         };
+        return [{ ...model, pageModels: { ...model.pageModels, replay } }, []];
+      }
     }
     return app.update(msg, model);
   };
