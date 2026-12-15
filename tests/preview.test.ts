@@ -13,11 +13,12 @@ test("only three observed merges complete the operation", () => {
     "3/3 merged",
     "100%",
     "07:45",
-    "Review",
-    "Merge",
+
     "No action",
   ])
     expect(final).toContain(item);
+  expect(show("4")).toContain("Review");
+  expect(show("4")).toContain("Merge");
   expect(show("[")).toContain("2/3 merged");
   expect(show("[")).not.toContain("COMPLETE");
 });

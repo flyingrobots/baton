@@ -91,8 +91,13 @@ test("one tab strip follows selection and accepts clicks", () => {
   const [base] = app.init();
   for (const columns of [38, 80, 132]) {
     let m = { ...base, columns, rows: 30 };
-    const lines = () =>
-      stripAnsi(surfaceToString(app.view(m), workspace.ctx!.style)).split("\n");
+    const lines = () => {
+      const surface = app.view(m);
+      if (!("cells" in surface)) throw Error("expected surface");
+      return stripAnsi(surfaceToString(surface, workspace.ctx!.style)).split(
+        "\n",
+      );
+    };
     const row = lines().findIndex((line) => line.includes("[1 Overview]"));
     expect(row).toBeGreaterThan(0);
     expect(lines().join("\n")).not.toContain("Review and Merge checkpoints");

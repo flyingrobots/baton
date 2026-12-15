@@ -1,6 +1,7 @@
 import { tokenFlow } from "./tokens";
 import { commits, observations } from "./history";
 import {
+  tabs,
   stepper,
   progressBar,
   stripAnsi,
@@ -11,7 +12,7 @@ import { context, palette, rgb } from "./theme";
 import { jobs, inspect, type State } from "./replay";
 export { initial, navigate } from "./replay";
 const ctx = { ...context, mode: "static" as const };
-const views = [
+export const views = [
   "Overview",
   "Plan",
   "Tasks",
@@ -96,6 +97,19 @@ export function viewport(
     teal,
     small ? "HEXAGON · Pilot 4" : "BATON / HEXAGON · Pilot 4",
   );
+  const separator = width >= 90 ? " │ " : "│";
+  const strip = (compact: boolean) =>
+    tabs(
+      views.map((name, i) => ({
+        label: String(i + 1) + (compact && i + 1 !== s.view ? "" : " " + name),
+      })),
+      { ctx: { ...ctx, mode: "pipe" }, active: s.view - 1, separator },
+    );
+  const full = strip(false);
+  const labels = (full.length <= width ? full : strip(true)).split(separator);
+  const tabBar = labels
+    .map((label, i) => paint(i + 1 === s.view ? teal : muted, label))
+    .join(paint(muted, separator));
   const summary = [
     right(heading, mode + "  " + clock(time)),
     ...(small
@@ -122,13 +136,7 @@ export function viewport(
           ),
         ]),
     "",
-    width < 82
-      ? s.view + " / 7   " + views[s.view - 1]
-      : views
-          .map((v, i) =>
-            paint(s.view === i + 1 ? teal : muted, i + 1 + " " + v),
-          )
-          .join("  "),
+    tabBar,
   ];
   const body: string[] = [];
   const add = (...lines: string[]) => body.push(...lines);
@@ -422,12 +430,7 @@ export function viewport(
                 : "None requested"),
         ),
       );
-      if (!small)
-        add(
-          "",
-          "4 Execution · Review and Merge checkpoints",
-          "5 Timeline   6 Evidence   7 Tokens",
-        );
+
       break;
     case 2:
       add(
@@ -522,7 +525,8 @@ export function viewport(
     summary.splice(
       0,
       summary.length,
-      mode + " · " + views[s.view - 1] + " · " + clock(time),
+      mode + " · " + clock(time),
+      tabBar,
       paint(tone, state + "   " + total + "/3 merged   " + pct + "%"),
       clipToWidth(selected, width),
       paint(tone, "Next · " + next),

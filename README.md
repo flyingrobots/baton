@@ -19,8 +19,8 @@ Use `[` and `]` to move between snapshots or `f` to return to the finish.
 Press `m` for missing evidence or `d` for a pending decision. Both are
 simulations. No key accepts a decision.
 
-Use the arrow keys or `j` and `k` to select a task. Keys `1` through `7`
-switch views. Press Enter to open Evidence and Escape to return. Scroll
+Use the arrow keys or `j` and `k` to select a task. Click a tab or use keys `1` through `7`
+to switch views. Press Enter to open Evidence and Escape to return. Scroll
 with a wheel or trackpad, or press Page Up and Page Down. The arrows
 beside the visible row range show where more content is available.
 Press `?` for help, F2 for session display settings or

@@ -4,7 +4,7 @@ import {
   type CreateFramedAppOptions,
 } from "@flyingrobots/bijou-tui";
 import { context, finishSurface } from "./theme";
-import { initial, navigate, viewport } from "./preview";
+import { initial, navigate, viewport, views } from "./preview";
 
 const start = { ...initial, color: process.env.NO_COLOR === undefined };
 type Action = { type: "replay"; key: string };
@@ -26,13 +26,7 @@ const actions = [
   ["m", "Missing evidence"],
   ["d", "Decision"],
   ["f", "Finish replay"],
-  ["1", "Overview"],
-  ["2", "Plan"],
-  ["3", "Tasks"],
-  ["4", "Execution"],
-  ["5", "Timeline"],
-  ["6", "Evidence"],
-  ["7", "Tokens"],
+  ...views.map((label, i) => [String(i + 1), label]),
 ];
 for (const [key, label, alias] of actions)
   keys.bind(key, label, { type: "replay", key: alias ?? key });
@@ -152,6 +146,38 @@ export function replayApp() {
       );
 
     if ("type" in msg && activeFrameLayer(model).kind === "workspace") {
+      if (
+        msg.type === "mouse" &&
+        msg.action === "press" &&
+        msg.button === "left"
+      ) {
+        // Read the rendered row so frame gutters and compact tabs share hit targets.
+        const surface = app.view(model);
+        if ("cells" in surface && msg.row >= 0 && msg.row < surface.height) {
+          const line = Array.from(
+            { length: surface.width },
+            (_, x) => surface.get(x, msg.row).char,
+          ).join("");
+          const active = model.pageModels.replay.view;
+          if (line.includes("[" + active + " " + views[active - 1] + "]")) {
+            for (const match of Array.from(
+              line.matchAll(/\[?([1-7])(?: [A-Za-z]+)?\]?/g),
+            ).slice(0, views.length)) {
+              if (
+                msg.col >= match.index &&
+                msg.col < match.index + match[0].length
+              )
+                return app.update(
+                  wrapPageMsg("replay", {
+                    type: "replay",
+                    key: match[1],
+                  } as Action),
+                  model,
+                );
+            }
+          }
+        }
+      }
       const direction =
         msg.type === "mouse" ? msg.action : msg.type === "key" ? msg.key : "";
       if (
