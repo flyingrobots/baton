@@ -1,0 +1,37 @@
+directive @node on OBJECT
+directive @edge(name: String!, ordered: Boolean!) on FIELD_DEFINITION
+directive @requires(capability: String!, effect: String!) on FIELD_DEFINITION
+
+scalar Revision
+scalar SourceRef
+
+type Query {
+  assertion(id: ID!): AssertionOccurrence!
+}
+
+type AssertionOccurrence @node {
+  id: ID!
+  root: Atom! @edge(name: "anchors", ordered: false)
+}
+
+type Atom @node {
+  id: ID!
+  revision: Revision!
+  attempt: ID!
+  passed: Boolean!
+}
+
+type Observation @node {
+  id: ID!
+  source: SourceRef!
+  reports: Atom! @edge(name: "reports", ordered: false)
+  supports: [AssertionOccurrence!]! @edge(name: "supports", ordered: true)
+  contradicts: [AssertionOccurrence!]! @edge(name: "contradicts", ordered: true)
+}
+
+type Mutation {
+  assertReview(revision: Revision!, attempt: ID!, passed: Boolean!): AssertionOccurrence!
+    @requires(capability: "claims.assert", effect: "create")
+  attachReceipt(claim: ID!, source: SourceRef!): Observation!
+    @requires(capability: "claims.attach", effect: "create")
+}

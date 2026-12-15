@@ -1,0 +1,11 @@
+[
+  {"kind":"AssertReview","revision":"R","attempt":"7","passed":true},
+  {"kind":"AttachReceipt","claim":"K","source":"S"},
+  {"kind":"AttachReceipt","claim":"K","source":"F"},
+  {"kind":"Atom","id":"P","revision":"R","attempt":"7","passed":true},
+  {"kind":"AssertionOccurrence","id":"K","root":"P"},
+  {"kind":"Observation","id":"S","source":"S","reports":"P","supports":["K","K2"],"contradicts":[]},
+  {"kind":"Observation","id":"F","source":"F","reports":"N","supports":[],"contradicts":["K"]},
+  {"kind":"Atom","id":"N","revision":"R","attempt":"7","passed":false},
+  {"kind":"AssertionOccurrence","id":"K2","root":"P"}
+]
