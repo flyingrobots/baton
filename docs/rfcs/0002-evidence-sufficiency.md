@@ -3,13 +3,13 @@ title: "RFC 0002 — Counterpoint Study 3, Evidence Sufficiency"
 summary: Test when Baton can stop exploring, explain a decision and let another observer verify it from a bounded witness.
 type: decision
 visibility: public
-status: proposed
+status: accepted
 created: 2026-12-15T12:18:15Z
 ---
 
 # RFC 0002 — Counterpoint Study 3, Evidence Sufficiency
 
-**Proposed for owner approval.** Authorize 24 engineering hours offline, with a checkpoint at hour eight. The experiment asks how little evidence an observer can examine and still justify a consequential decision. Production use, journal selection and live integrations remain deferred.
+[ADR 0002](../adr/0002-evidence-sufficiency.md) authorizes 24 engineering hours offline, with a checkpoint at hour eight. The experiment asks how little evidence an observer can examine and still justify a consequential decision. Production use, journal selection and live integrations remain deferred.
 
 ## The decision in one example
 
@@ -31,7 +31,7 @@ _Table 1. The same observation justifies different answers as the question chang
 
 ## What approval covers
 
-Table 2 proposes independent spending limits. Each track can return a negative result. Unused hours do not transfer automatically.
+Table 2 sets independent spending limits. Each track can return a negative result. Unused hours do not transfer automatically.
 
 | Track | Hours | Deliverable |
 | --- | ---: | --- |
@@ -47,7 +47,7 @@ No live repository operations, automatic merges, product enforcement, compiler c
 
 ## A. When may exploration stop?
 
-For a fixed question, hold the authorized basis, candidate universe, policy, ordering and consequence constant. Consider every admissible completion consistent with the evidence seen so far. A definite answer is justified only if all those completions agree on it. This applies the projection criterion from *Contextual Claims 2*, chapter 30, to a growing observation.
+For a fixed question, hold the authorized basis, candidate universe, policy, ordering and consequence constant. Consider every admissible completion consistent with the evidence seen so far. For authorized evaluation and valid witnesses, an answer is established exactly when at least one completion exists and all completions agree on it. Disagreement means underdetermined. An empty set means inconsistent. Include contradictory individually valid receipts. Report structural or authenticity failure as invalid witness and unauthorized evaluation or use as denied. Neither establishes a negative answer. This applies the projection criterion from *Contextual Claims 2*, chapter 30, to a growing observation.
 
 Prove each supported stop rule under explicit assumptions. For minimization, a passing incumbent wins if every remaining eligible candidate has a certified lower bound greater than the incumbent loss, or an equal bound and a losing tie key. A mandatory candidate can end the search only if the mandate is valid at the decision frontier, exclusive and satisfied. A bound derived from a heuristic supplies no proof.
 
@@ -55,7 +55,7 @@ Freeze ordered universes of one through five identities with outcomes invalid, l
 
 ### What a stopping witness carries
 
-Bind the question and requested consequence to the operation, frontier, observer aperture, basis digest, admitted universe commitment, policy version, eligibility predicate and tie rule. Carry evaluated identities with validation receipts, incumbent and score, coverage of remaining identities, exclusion proofs, unresolved obligations and the actual termination reason. A digest can bind a supplied set. Completeness requires a trusted admission record or a checked derivation of that set.
+Bind the question and requested consequence to the operation, frontier, observer aperture, basis digest, admitted universe commitment, policy version, eligibility predicate and tie rule. Carry evaluated identities with validation receipts, incumbent and score, coverage of remaining identities, exclusion proofs, unresolved obligations and the actual termination reason. Bind every completeness or optimality judgment to the observer’s authorized quantification domain. Local optimality does not imply global optimality. A digest can bind a supplied set. Completeness requires a trusted admission record or a checked derivation of that set.
 
 For the opening example, a verifier can accept C as optimal from its passing assessment, zero loss and a trusted nonnegative loss law. To verify the exact first-minimum winner it also needs the committed order and evidence excluding every earlier eligible tie. The verifier can leave later alternatives unopened.
 
@@ -95,7 +95,7 @@ For each question construct a witness, verify it in a fresh process without the 
 
 The verifier receives a fixed trust basis, versioned laws and the authorized witness. It must check bindings and closure independently. Producer verdicts and unverified summaries cannot stand in for proof. Count any required external index, verifier state or precomputed certificate in the cost ledger. Distinguish an invalid witness from an underdetermined proposition and a denied use.
 
-Authorization precedes lookup and ranking. Admission of the actual consequence follows judgment. Hidden evidence must not change visible identities, counts, ordering, explanations or requests for more evidence. Compare timing buckets as a diagnostic and disclose any limitations. If lawful, return the missing obligation that would distinguish the remaining possibilities. Do not reveal a protected fact by naming it as missing.
+Authorization precedes lookup and ranking. Admission of the actual consequence follows judgment. Hidden evidence must not change visible identities, counts, ordering, explanations or requests for more evidence. Add a globally better candidate D visible to Bob alone. Compare Alice’s complete serialized witnesses, including commitments, identifiers, lengths and missing-evidence explanations, across the two histories. Compare timing buckets as a diagnostic and disclose any limitations. If lawful, return the missing obligation that would distinguish the remaining possibilities. Do not reveal a protected fact by naming it as missing.
 
 ### Recovery rule
 
@@ -109,16 +109,14 @@ A witness that supports selection alone cannot release a slot. Include a stale w
 
 Use the independent reference journal first. Echo remains blocked by the [four producer mismatches](../../experiments/counterpoint/second-study.md#b-why-the-compatibility-gate-closed). Admit an Echo arm only with matching pinned artifacts, successful admission and matching decoded requests. If the gate stays closed, publish reference results and mark every comparative Echo measure untested.
 
-For each question start with a fixed causal dependency set. Add 0, 10, 100 and 1,000 unrelated fixture events from a disjoint operation. Separately grow relevant dependencies so a flat curve cannot be obtained by ignoring necessary evidence. Freeze the generator, encoding, seeds and scope before measuring. Run at least ten paired repetitions per configuration in shuffled order. Separate cold and warm processes.
+For each question start with a fixed causal dependency set. Add 0, 10, 100 and 1,000 unrelated fixture events from each of four sources separately. Use a disjoint operation, an unrelated strand in the same operation, a semantically irrelevant observation on the same strand and an irrelevant divergence from a shared ancestor. Prioritize the first two and the relevant control if time runs short. Separately grow relevant dependencies so a flat curve cannot be obtained by ignoring necessary evidence. Freeze the generator, encoding, seeds and scope before measuring. Run at least ten paired repetitions per configuration in shuffled order. Separate cold and warm processes.
 
 Measure discovery, construction and independent verification CPU separately. Report elapsed time, peak memory, bytes read, materialized bytes, retained bytes, transmitted witness bytes and failures. Use canonical uncompressed bytes for both ratios. Report witness bytes divided by the relevant source history and, separately, by the entire padded store. Padding alone can improve the second ratio. It cannot demonstrate a better witness.
 
-Report direct replay and witness verification against identical trust assumptions. Include setup and index maintenance separately. Publish medians, ranges and paired deltas. As a proposed diagnostic, flag more than 2× median verification CPU at maximum irrelevant padding or any witness growth for inspection. Finite measurements cannot prove asymptotic bounds. Dependency deletion tests irredundancy. Global minimality requires a separate argument.
+Report direct replay and witness verification against identical trust assumptions. Include setup and index maintenance separately. Publish medians, ranges and paired deltas. As a diagnostic, flag more than 2× median verification CPU at maximum irrelevant padding or any witness growth for inspection. Finite measurements cannot prove asymptotic bounds. Dependency deletion tests irredundancy. Global minimality requires a separate argument.
 
 ## Decision gate
 
 Require zero unsupported affirmatives, unsupported negatives, unauthorized observable differences, duplicate promotions and historical replay disagreements on the frozen cases. Also require every designated decidable control to return its expected answer. Report unnecessary refusals over decidable cases and unjustified decisions over underdetermined cases by query and observer. Publish raw counts, including excluded or unrun cases. A verifier that always abstains fails.
 
 Return separate conclusions on stopping-rule soundness, observer sufficiency and witness cost. Keep Counterpoint responsible for exploration, Axio for domain acceptance and Baton for coordination. Treat Aion and Contextual Claims as conceptual foundations. A missing observation may be described as a future SLAPS obligation. Scheduling it is outside this proposal.
-
-**Owner decision requested.** Approve, amend or decline the 8/10/6-hour allocation, the frozen-query requirements and the proposed measurement diagnostic. No implementation begins under this RFC before approval.
