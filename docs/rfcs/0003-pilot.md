@@ -9,7 +9,7 @@ created: 2026-12-15T13:00:00Z
 
 # RFC 0003 pilot — Verify one review claim through Echo
 
-**Pending owner decision.** Consider authorizing Gate 0 alone for up to two engineering hours. Return the compatibility record for review even if it passes. Gates 1–5 would require separate permission. [ADR 0003](../adr/0003-claims-lawpack.md) approves only the architecture.
+**Gate 0 only, approved 2026-12-15.** The two-hour diagnostic stopped at the artifact check. See the [gate ledger and proposed resolution](../../experiments/counterpoint/gate-0.md). Gates 1–5 remain proposed and require separate authorization. [ADR 0003](../adr/0003-claims-lawpack.md) approves only the architecture.
 
 ## Scope and prerequisites
 
@@ -32,7 +32,7 @@ These are proposed engineering caps for one narrow demonstration. They assume ex
 | 4. Verification | 4 | Standalone Rust verifier agrees with the independent oracle | Claims verifier |
 | 5. Recovery | 2 | Fresh-process recovery records and retry counts | Echo |
 
-*Table 1. The full conditional estimate is 24 hours including evidence capture. Only Gate 0 is up for immediate consideration.*
+*Table 1. The full conditional estimate is 24 hours including evidence capture. Unused Gate 0 time does not transfer.*
 
 Keep this budget separate from Study 3. Checkpoint at eight cumulative hours if further work is approved. Stop at each cap without transferring hours. Use at most three concurrent attempts, 2 GiB aggregate memory and 1 GiB temporary storage per operation. No network, new inference, live repositories, compiler or runtime edits, publication or external effects. Preserve [Study 3 controls](0002-evidence-sufficiency.md).
 
@@ -40,7 +40,7 @@ Keep this budget separate from Study 3. Checkpoint at eight cumulative hours if 
 
 The [previous diagnosis](../../experiments/counterpoint/second-study.md) found that Echo imported observation artifacts from Ambyte revision `97ef5eaf` and patch artifacts from `cf8c17f9`. Both differ from `0d43e29c`. This is the last recorded baseline. No new compatibility run accompanies this proposal.
 
-1. Compare observation Core, observation Target IR, patch Core and patch Target IR byte for byte with their corresponding runtime pins. Record all four digest pairs and declared identities. Check the source Core references and resource identities.
+1. Check input and procedure freshness first. Reuse unchanged comparisons and diagnose the smallest legitimate resolution. Require one approved compiler and runtime combination. Historical reproduction establishes provenance alone. Compare observation Core, observation Target IR, patch Core and patch Target IR byte for byte with their corresponding runtime pins. Record all four digest pairs and declared identities. Check the source Core references and resource identities.
 2. On any discrepancy, stop before admission. Ambyte owns emitted artifacts. Echo owns imported pins and admission expectations. Return the field differences and request a separately reviewed resolution.
 3. Only after all four match, submit the frozen operations to the offline admission path. Require an accepted verification record and compare independently decoded request identities, types and values on both sides. Denial, disagreement or unavailable decoding blocks advancement.
 
@@ -54,7 +54,7 @@ Each gate consumes the preceding evidence. The [RFC](0003-claims-lawpack.md) def
 2. **Native execution.** Submit recorded Ambyte source through Echo. Traverse K, P, N, S and F and their five edges. Ten distinct submissions asserting P must yield ten occurrences, one shared P in this fixture and a single source when all cite S. Retry one submission without adding facts. Deny unauthorized writes and reject malformed input, stale basis and mismatched attempts atomically.
 3. **Observation.** Replay K, then S, then private F. Compare Alice's full encoded witness with a twin omitting F. Bob must establish both reports and their conflict while the outcome is inconsistent. Rewind before F. Require an uncontested pass in the designated domain. Reject narrower evidence for that decision and reject a fabricated grant independently.
 4. **Verification.** Supply only witness bytes and independent trust inputs to a fresh Rust process. Check every frozen answer, remove each necessary dependency, corrupt a signature and substitute another domain. Authentic contradiction must remain distinguishable from invalid evidence. Score unnecessary refusals as well as unsupported answers.
-5. **Recovery.** Kill a child before durable acceptance, after acceptance before application and after durable application. Reopen in a fresh process. Expect respectively no accepted submission, a pending submission and one applied rewrite. Retry the same identity and require exactly one final application. Exclude power-loss claims.
+5. **Recovery.** Establish which durable boundaries the admitted rewrite exposes. Kill a child on either side of each commit and recover in a fresh process. Expect pending only when acceptance can commit separately from application. Record an atomic transition as such. Retry the same identity and require exactly one final application. Exclude power-loss claims.
 
 Require zero unsupported conclusions, unnecessary refusals on answerable fixtures, hidden response differences, unauthorized effects and duplicate applications. Record timing differences separately. Measure discovery, construction and verification CPU independently with witness and history sizes.
 
