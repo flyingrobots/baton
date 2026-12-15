@@ -19,7 +19,9 @@ def batch(round_id, mode, width, padding, warm):
     wall = time.perf_counter_ns()
     cpu = time.process_time_ns()
     for case in CORPUS["cases"]:
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(
+            delete=False, prefix="warm-" if warm else "cold-"
+        ) as tmp:
             path = Path(tmp) / case["id"]
             if mode == "copy":
                 path.mkdir()
@@ -28,6 +30,9 @@ def batch(round_id, mode, width, padding, warm):
                 obs = execute(path, case, strategy, width, jobs, padding)
                 rows.append(
                     [obs[k] for k in ("choice", "accepted", "cost", "attempts")]
+                )
+                (Path(tmp) / "observation.json").write_text(
+                    json.dumps(obs), encoding="utf8"
                 )
             retained += sum(
                 p.stat().st_size

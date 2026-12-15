@@ -25,16 +25,17 @@ def limits():
         resource.setrlimit(key, (value, value))
 
 
-def run(args):
-    with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp).resolve()
+def run(args, timeout=60):
+    directory = tempfile.TemporaryDirectory(delete=False)
+    root = Path(directory.name).resolve()
+    try:
         policy = (
             "(version 1)(allow default)(deny network*)(deny process-fork)(deny file-write*)(allow file-write* (subpath "
             + json.dumps(str(root))
             + ')(literal "/dev/null"))'
         )
         log = root / "output"
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + timeout
         with log.open("wb") as out:
             child = subprocess.Popen(
                 [
@@ -42,7 +43,7 @@ def run(args):
                     "-p",
                     policy,
                     sys.executable,
-                    "-IB",
+                    "-IBu",
                     "guard.py",
                     "worker",
                     *args,
@@ -72,13 +73,14 @@ def run(args):
                             size += path.stat().st_blocks * 512
                         except FileNotFoundError:
                             continue
-                    if (
-                        rss > 1024 * M
-                        or size > 512 * M
-                        or time.monotonic() > deadline
-                        or shutil.disk_usage(root).free < 50 * 1024 * M
-                    ):
-                        raise RuntimeError("resource stop")
+                    if rss > 1024 * M:
+                        raise RuntimeError("memory stop")
+                    if size > 512 * M:
+                        raise RuntimeError("storage stop")
+                    if time.monotonic() > deadline:
+                        raise RuntimeError("deadline stop")
+                    if shutil.disk_usage(root).free < 50 * 1024 * M:
+                        raise RuntimeError("host space stop")
                     time.sleep(0.025)
             finally:
                 if child.poll() is None:
@@ -87,7 +89,11 @@ def run(args):
         output = log.read_text()
         if child.returncode:
             raise SystemExit(output or child.returncode)
-        return output
+    except BaseException as exc:
+        print(f"Stopped {args!r} ({exc}). Evidence retained in {root}", file=sys.stderr)
+        raise
+    directory.cleanup()
+    return output
 
 
 if __name__ == "__main__":

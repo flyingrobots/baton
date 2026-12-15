@@ -176,3 +176,14 @@ class Cases(unittest.TestCase):
         with self.assertRaises(Hold):
             self.j.apply(self.a)
         self.assertEqual(self.file.read_bytes(), self.base)
+
+    def test_before_claim_and_after_settlement(self):
+        self.prepare()
+        fresh = Journal(self.root)
+        self.assertEqual(fresh.recover(), "selected")
+        fresh.claim(self.a)
+        fresh.apply(self.a)
+        before = self.file.stat().st_ino
+        self.assertEqual(Journal(self.root).recover(), "success")
+        self.assertEqual(self.file.stat().st_ino, before)
+        self.assertEqual(len([e for e in fresh.read() if e["kind"] == "success"]), 1)
