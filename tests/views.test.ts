@@ -179,3 +179,16 @@ test("paging reaches the last evidence line at the framed footer breakpoint", ()
   );
   expect(screen()).not.toContain("Supervisor remained running");
 });
+
+test("short summaries keep worker uncertainty visible while scrolling", () => {
+  for (const key of ["w", "d", "m"]) {
+    const state = navigate(initial, key);
+    for (const rows of [11, 15]) {
+      for (const scroll of [0, 100]) {
+        const output = render({ ...state, scroll }, 38, rows);
+        expect(output).toContain("Workers unknown");
+        expect(output).toContain("q quit");
+      }
+    }
+  }
+});
