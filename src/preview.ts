@@ -170,43 +170,42 @@ export function viewport(
     const width = Math.max(10, columns - 5);
     const first = body.length;
     const info = commits[focus.head];
-    const wrap = (text: string) => {
+    const wrap = (text: string, indent = "") => {
+      const limit = width - indent.length;
+      const emit = (value: string) => add(indent + value);
       let line = "";
       for (let word of text.split(" ")) {
-        if (Bun.stringWidth(word) > width) {
-          if (line) add(line);
+        if (Bun.stringWidth(word) > limit) {
+          if (line) emit(line);
           line = "";
-          while (word.length > width) {
-            add(word.slice(0, width));
-            word = word.slice(width);
+          while (word.length > limit) {
+            emit(word.slice(0, limit));
+            word = word.slice(limit);
           }
         }
-        if (line && Bun.stringWidth(line + " " + word) > width) {
-          add(line);
+        if (line && Bun.stringWidth(line + " " + word) > limit) {
+          emit(line);
           line = "";
         }
         line += (line ? " " : "") + word;
       }
-      add(line);
+      emit(line);
     };
-    const address =
-      "https://github.com/flyingrobots/hexagon/commit/" + focus.head;
-    const id =
-      color && !framed
-        ? hyperlink(focus.head, address, { ctx, fallback: "text" })
-        : focus.head;
-    add(
-      paint(
-        blue,
-        right(
-          "Inspecting " + id,
-          clock(focus.commit) + (wide ? "  ·  ← → commits" : ""),
-          width,
-        ),
-      ),
-    );
+    const sha = info?.sha ?? focus.head;
+    const address = "https://github.com/flyingrobots/hexagon/commit/" + sha;
+    if (width >= 47) {
+      const id =
+        color && !framed
+          ? hyperlink(sha, address, { ctx, fallback: "text" })
+          : sha;
+      add(paint(blue, "commit " + id));
+    } else wrap("commit " + sha);
     if (info) {
-      wrap(info.subject);
+      wrap("Author: " + info.author);
+      wrap("Date:   " + info.date);
+      add("");
+      for (const line of info.message.split("\n")) wrap(line, "    ");
+      add("");
       wrap(
         info.diff +
           "  ·  docs/topics/" +
@@ -242,7 +241,12 @@ export function viewport(
           wrap(url(job.pr) + "#issuecomment-" + source);
     }
     const lines = body.splice(first);
-    const label = "╭─ Commit · #" + job.id + " ";
+    const label =
+      "╭─ Commit · #" +
+      job.id +
+      " · " +
+      clock(focus.commit) +
+      (wide ? " · ← → commits " : " ");
     add(
       paint(
         muted,

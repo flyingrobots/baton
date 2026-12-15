@@ -51,6 +51,10 @@ for the later delivery and recovery work. Baton uses the [Apache 2.0 license](LI
 
 ## Inspect a revision
 
+The card opens with the original `git log` entry, including the full hash,
+author, date with UTC offset, message and trailers. The replay stores these
+entries offline and wraps long lines to fit the terminal.
+
 Select task 4 with ↓ twice. Use ← and → to inspect the original or
 corrected contract without changing the replay clock. Enter opens the
 evidence. Moving between tasks follows the selection. Rewinding drops

@@ -114,12 +114,10 @@ test("inspect both revisions without advancing or retaining future selection", (
   const current = [..."jj6"].reduce(navigate, initial);
   const old = navigate(current, "left");
   expect(old.frame).toBe(current.frame);
-  expect(render(old, 124, 40)).toContain("Inspecting fa79ba8");
-  expect(render(navigate(old, "right"), 124, 40)).toContain(
-    "Inspecting c390dc9",
-  );
+  expect(render(old, 124, 40)).toContain("commit fa79ba8");
+  expect(render(navigate(old, "right"), 124, 40)).toContain("commit c390dc9");
   expect(show("jj6[[[[[[", 124, 40)).not.toContain("c390dc9");
-  expect(show("jj6[[[[[[", 124, 40)).toContain("Inspecting fa79ba8");
+  expect(show("jj6[[[[[[", 124, 40)).toContain("commit fa79ba8");
   expect(show("jj6w", 124, 40)).not.toContain("fa79ba8");
 });
 test("review evidence is bound to the recorded head and time", () => {
@@ -129,8 +127,8 @@ test("review evidence is bound to the recorded head and time", () => {
   expect(at(4)).toContain("no verdict");
   expect(at(5)).not.toContain("READY");
   expect(at(3)).toContain("READY");
-  expect(at(3)).not.toContain("Codex");
-  expect(at(2)).toContain("Codex");
+  expect(at(3)).not.toContain("Codex · completed, no code findings");
+  expect(at(2)).toContain("Codex · completed, no code findings");
   expect(at(0)).toContain("counterexample");
 });
 test("observed usage is final only", () => {
@@ -172,7 +170,7 @@ test("minimum size can page through repair and follow task changes", () => {
   expect(render(navigate(state, "k"), 38, 11)).toContain("#3 Project policy");
 });
 test("expanded details track task selection and CI follows the observed frame", () => {
-  expect(show("\rj", 120, 44)).toContain("Inspecting ee0f4d5");
+  expect(show("\rj", 120, 44)).toContain("commit ee0f4d5");
   expect(show("\rj", 120, 44)).not.toContain("4379789");
   expect(show("jj5", 120, 44)).toContain("00:06");
   expect(show("jjw5", 120, 44)).not.toContain("00:06");

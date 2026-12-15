@@ -13,7 +13,7 @@ test("overview separates next action from charts and inspection", () => {
       "╭─ Commit",
       "Draft → commit",
       "Pooled reviews",
-      "Inspecting",
+      "Author:",
     ])
       expect(screen).not.toContain(detail);
   }
@@ -63,7 +63,7 @@ test("Enter and Escape return to the selected revision after resizing and paging
   expect(render(page, 38, 11)).toContain("PgUp");
   const back = navigate(page, "escape");
   expect(back.view).toBe(5);
-  expect(render(navigate(back, "6"), 132, 40)).toContain("Inspecting fa79ba8");
+  expect(render(navigate(back, "6"), 132, 40)).toContain("commit fa79ba8");
 });
 
 test("Gantt turns open spans into milestones and never leaks later attempts", () => {
