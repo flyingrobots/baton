@@ -3,6 +3,7 @@
 import itertools
 import json
 import random
+import resource
 import statistics
 import time
 
@@ -132,6 +133,7 @@ def measure(cases):
             cpu = time.process_time_ns() - cpu
             elapsed = time.perf_counter_ns() - start
             require(outputs.setdefault((width, mode), rows) == rows)
+            del rows
             timings.append([i, width, mode, cpu, elapsed])
     return outputs, timings
 
@@ -152,6 +154,7 @@ def main():
     cpu = time.process_time_ns()
     keys = {w: [grade(c, w) for c in cases] for w in (1, 3, 5)}
     cost = [time.process_time_ns() - cpu, time.perf_counter_ns() - start]
+    samples = {(i, w, m): (cpu, wall) for i, w, m, cpu, wall in timings}
     report = []
     for (w, m), rows in sorted(outputs.items()):
         counts = [
@@ -173,6 +176,14 @@ def main():
                 "solvable": sum(map(bool, keys[w])),
                 "attempts": sum(len(r[1]) for r in rows),
                 "median_us": times,
+                "paired_adaptive_minus_policy_us": [
+                    statistics.median(
+                        samples[i, w, "adaptive"][n] - samples[i, w, m][n]
+                        for i in range(10)
+                    )
+                    / 1000
+                    for n in (0, 1)
+                ],
                 "cpu_per_outcome_us": [times[0] / n for n in counts],
                 "rows": rows,
             }
@@ -180,6 +191,7 @@ def main():
     print(
         json.dumps(
             {
+                "worker_peak_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                 "inputs": cases,
                 "best": keys,
                 "grading_ns": cost,

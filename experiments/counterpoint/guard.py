@@ -122,6 +122,8 @@ if __name__ == "__main__":
             runpy.run_path("bench.py", run_name="__main__")
     elif sys.argv[1:] == ["test"]:
         print(run(["test"]))
+    elif sys.argv[1:] == ["selection"]:
+        print(run(["selection"]), end="")
     elif sys.argv[1:] == ["measure"]:
         cells = list(
             itertools.product(
@@ -134,4 +136,4 @@ if __name__ == "__main__":
             for cell in cells:
                 print(run(["bench.py", str(i), *map(str, cell)]), end="", flush=True)
     else:
-        raise SystemExit("use test or measure")
+        raise SystemExit("use test, selection or measure")

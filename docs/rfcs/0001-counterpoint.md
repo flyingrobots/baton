@@ -87,6 +87,8 @@ Each run has one operation ID. Assign a candidate ID from its pinned basis and c
 
 ### How speculation stays bounded
 
+Counterpoint evaluates alternatives against a shared basis, keeps their histories distinct and enforces exclusive promotion authority. The exploration policy chooses which proposals to evaluate and when to stop. Scheduling independently chooses serial or parallel execution. The [second study](../../experiments/counterpoint/second-study.md) compares fallback, preference-first, adaptive and exhaustive policies under serial scheduling.
+
 Reserve resources against one operation-wide allowance before dispatch. Charge shared input once and record incremental compilation, storage, test, inference and adapter costs by attempt. A fork cannot duplicate a grant, replenish a budget or expand a path. If remaining capacity cannot be established after restart, hold further dispatch until the ledger reconciles.
 
 Candidates can share immutable input by digest. Give each candidate a separate writable root, temporary directory and output namespace. A strand alone does not isolate files or processes. The host supplies a fixed, trusted test harness. Candidate source cannot choose arbitrary commands. Reject requests for paths outside the grant before a write. Record refusals alongside completed attempts.
@@ -149,7 +151,7 @@ Echo v1 admits one claim per request.[^5] A recovered claim means the adapter ma
 | Request with no claim | Validate current authority and budget before claiming. |
 | Claim with no settlement | Reconcile under a separate read grant. Never dispatch the same write again. |
 | Matching bytes without ownership evidence | Keep the outcome unknown. Another writer could have produced the same bytes. |
-| Original bytes still present | Record what the read established. Any retry needs a new request and authorization. |
+| Original bytes still present | Keep the slot occupied until durable proof of no effect and writer fencing. Any retry needs a new request and authorization. |
 | Durable settlement | Reuse the recorded result. Refuse conflicting evidence and retain it for inspection. |
 | Torn log tail or missing artifact | Preserve the valid prefix and report the gap. Block decisions that require the missing evidence. |
 

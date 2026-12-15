@@ -39,3 +39,16 @@ class Restoration(unittest.TestCase):
         self.assertEqual(fresh.recover(), "unknown")
         with self.assertRaises(Hold):
             fresh.release(case.a)
+
+    def test_writer_fenced_after_reconciliation(self):
+        case = test_study.Cases()
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        case.prepare()
+        case.j.claim(case.a)
+        replacement = Journal(case.root)
+        self.assertEqual(replacement.recover(), "unknown")
+        replacement.release(case.a)
+        with self.assertRaises(Hold):
+            case.j.dispatch(case.a)
+        self.assertEqual(case.file.read_bytes(), case.base)
