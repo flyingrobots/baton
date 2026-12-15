@@ -38,17 +38,20 @@ def run(args, timeout=60, shared=None, expected=0):
             "output" if shared is None else "log-" + str(len(list(root.glob("log-*"))))
         )
         deadline = time.monotonic() + timeout
+        cmd = [sys.executable, "-IBu", "guard.py", "worker", *args]
+        if args == ["warp"]:
+            cmd = [
+                shutil.which("bun") or "bun",
+                "--no-install",
+                "sufficiency/materialize.ts",
+            ]
         with log.open("wb") as out:
             child = subprocess.Popen(
                 [
                     "/usr/bin/sandbox-exec",
                     "-p",
                     policy,
-                    sys.executable,
-                    "-IBu",
-                    "guard.py",
-                    "worker",
-                    *args,
+                    *cmd,
                 ],
                 env={"TMPDIR": str(root), "PATH": "/usr/bin:/bin"},
                 stdout=out,
@@ -106,6 +109,11 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["worker"]:
         limits()
         sys.path.insert(0, str(Path.cwd()))
+        if sys.argv[2:3] == ["s3"]:
+            os.chdir("sufficiency")
+            sys.path.insert(0, str(Path.cwd()))
+            runpy.run_path("worker.py", run_name="__main__")
+            sys.exit(0)
         if sys.argv[2:3] == ["fault"]:
             from death import worker
 

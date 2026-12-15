@@ -1,0 +1,19 @@
+package baton.claims@1;
+
+type Literal = variant { Text(String<max=128>), Natural(U32), Flag(Bool) };
+type Atom = { predicate: String<max=64>, value: Literal };
+type Scope = { tick: U32 };
+type Syntax = variant {
+  Atom(Atom), Scope(Scope), Group, Alternative, Negation, Guard
+};
+type ClaimOccurrence = { source: String<max=128> };
+type Node = variant { Syntax(Syntax), Occurrence(ClaimOccurrence) };
+
+type Body = { parent: String<max=512>, child: String<max=512> };
+type Condition = { parent: String<max=512>, child: String<max=512> };
+type Item = { parent: String<max=512>, child: String<max=512>, ordinal: U32 };
+type OptionEdge = { parent: String<max=512>, child: String<max=512>, ordinal: U32 };
+type Anchor = { occurrence: String<max=512>, root: String<max=512> };
+type Edge = variant {
+  Body(Body), Condition(Condition), Item(Item), Option(OptionEdge), Anchors(Anchor)
+};
