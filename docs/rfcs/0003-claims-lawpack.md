@@ -3,7 +3,7 @@ title: "RFC 0003 — A claims lawpack for programmable orchestration"
 summary: Compile one claims contract through Wesley, admit graph rewrites in Echo and verify what each observer can establish.
 type: decision
 visibility: public
-status: proposed
+status: accepted
 created: 2026-12-15T12:53:46Z
 ---
 
@@ -13,11 +13,11 @@ An agent asserts that review passed for revision R. Alice sees a signed pass for
 
 The proposed first implementation must demonstrate all three answers from one execution history. A second history that omits the private failure must look identical to Alice.
 
-## Decision requested
+## Approved design direction
 
-Adopt a single application-owned GraphQL schema as the source of the claims contract. Compile it through Wesley to an Ambyte lawpack and Rust and TypeScript bindings. Express claim operations in Ambyte, submit them to Echo for admission and execute admitted operations as native WARP graph rewrites. Prove the design with one offline example before proposing a port of Baton.
+Adopt a single application-owned GraphQL schema as the authoritative source of the structural contract. Compile it through Wesley to an Ambyte lawpack and Rust and TypeScript bindings. Express claim operations in Ambyte, submit them to Echo for admission and execute admitted operations as native WARP graph rewrites. Prove the design with one offline example before proposing a port of Baton.
 
-Approval would authorize design direction only. Implementation needs a separately scoped decision. This proposal leaves [Counterpoint](0001-counterpoint.md), [Evidence Sufficiency](0002-evidence-sufficiency.md) and [the Study 3 restrictions](../adr/0002-evidence-sufficiency.md) intact. It grants no production, compiler, runtime, publication or external effect authority.
+[ADR 0003](../adr/0003-claims-lawpack.md) approves design direction only. The semantic contract also includes reviewed operation bodies, applicable laws and independent behavioral expectations. Implementation needs a separately scoped decision. This proposal leaves [Counterpoint](0001-counterpoint.md), [Evidence Sufficiency](0002-evidence-sufficiency.md) and [the Study 3 restrictions](../adr/0002-evidence-sufficiency.md) intact. It grants no production, compiler, runtime, publication or external effect authority.
 
 ## Architecture
 
@@ -58,6 +58,8 @@ Consider a coordinator waiting for an independent review. An operation node name
 4. An agent proposes a different coordination program. Counterpoint runs each admitted policy on a separate strand from the same basis, using recorded external responses where applicable. A missing response leaves that branch unresolved.
 5. Compare decisions, outstanding obligations and costs. Preserve each program identity, input frontier and stopping reason. Installing a successor requires an independent grant bound to the selected program and basis.
 
+Before comparison, bind the incumbent policy or an independently authorized evaluation policy to the basis. Freeze the success definition, outstanding obligations, rubric, required evidence, installation authority and admission rules. A candidate cannot change these constraints. A separate Baton RFC must test attempts to redefine completion, drop an obligation, replace the rubric, dispatch a simulated assignment or assert installation authority. Each must leave the governing constraints and live state unchanged.
+
 An operation can therefore test a proposed change to its own coordinator while the installed coordinator continues to govern the operation. Simulated assignments must remain isolated from live workers. Admission to a speculative strand confers no authority to install code, dispatch real work or alter the admission policy.
 
 ## Current boundary
@@ -76,7 +78,7 @@ The application owns the schema, semantic version, operation bodies and independ
 scalar Revision
 scalar SourceRef
 
-type Claim @node {
+type AssertionOccurrence @node {
   id: ID!
   root: Atom! @edge(name: "anchors")
 }
@@ -92,12 +94,12 @@ type Observation @node {
   id: ID!
   source: SourceRef!
   reports: Atom! @edge(name: "reports")
-  supports: [Claim!]! @edge(name: "supports")
-  contradicts: [Claim!]! @edge(name: "contradicts")
+  supports: [AssertionOccurrence!]! @edge(name: "supports")
+  contradicts: [AssertionOccurrence!]! @edge(name: "contradicts")
 }
 
 type Mutation {
-  assertReview(revision: Revision!, attempt: ID!, passed: Boolean!): Claim!
+  assertReview(revision: Revision!, attempt: ID!, passed: Boolean!): AssertionOccurrence!
     @capability(name: "claims.assert")
   attachReceipt(claim: ID!, source: SourceRef!): Observation!
     @capability(name: "claims.attach")
@@ -125,14 +127,14 @@ Build twice from pinned inputs and compare canonical artifact digests per target
 
 Parsing a valid claim must produce a proposed graph rewrite. Successful execution adds an occurrence, an anchor and typed syntax nodes and edges atomically. A rejected parse or denied execution adds no claim facts. A denial may leave separate audit evidence.
 
-For a compound expression, each scope, connective and atom has its own identity. Body and condition edges preserve roles. Item and option edges preserve order with explicit ordinals. Repeated assertions have separate occurrence identities even when their propositions coincide. Never store a serialized claim tree inside a node. Artifact encoding is independent of graph topology.
+For a compound expression, each scope, connective and atom has its own identity. Body and condition edges preserve roles. Item and option edges preserve order with explicit ordinals. Each assertion must have a fresh occurrence identity distinct from its proposition. Ten distinct assertions can share one proposition and one source. Count independent provenance separately. Never store a serialized claim tree inside a node. Artifact encoding is independent of graph topology.
 
 ```text
-claim K ──anchors──────> atom P (R, attempt 7, passed)
+occurrence K ──anchors──────> atom P (R, attempt 7, passed)
 receipt S ──reports────> atom P
-receipt S ──supports───> claim K
+receipt S ──supports───> occurrence K
 receipt F ──reports────> atom N (R, attempt 7, failed)
-receipt F ──contradicts─> claim K
+receipt F ──contradicts─> occurrence K
 ```
 
 *Figure 2. Bob can traverse both receipts. Alice can traverse S only.*
@@ -156,12 +158,19 @@ Bind every query to the proposition, authorized domain, observation frontier, po
 | K only | Did attempt 7 pass? | Underdetermined |
 | K and S | Did attempt 7 pass within Alice's domain? | Established true |
 | K and S | Was a pass reported? | Established true |
+| K, S and F | Was a pass reported? | Established true |
+| K, S and F | Was a failure reported? | Established true |
+| K, S and F | Were conflicting final results reported? | Established true |
 | K, S and F | Did attempt 7 pass within Bob's domain? | Inconsistent |
 | K and F only | Did attempt 7 pass? | Established false |
 | Tampered S | Does this witness establish a pass? | Invalid witness |
 | Alice requests a prohibited global evaluation | Did it pass globally? | Denied |
 
 *Table 2. Expected answers under the fixture's single-result rule.*
+
+Compute admissible completions separately for each proposition and applicable rule. Both authenticated reports can exist together. Only the single-result constraint on the underlying outcome is inconsistent. Given both reports, the policy requiring an uncontested pass fails. Bob still needs separate promotion authority and cannot promote under that failed policy.
+
+Every consequential policy must specify its required evidence domain before evaluation. Alice may display her local judgment, record the report or request further evaluation. Global promotion requires coverage of the designated acceptance domain independently of Alice's visibility. If that coverage is missing, hold the decision without revealing hidden evidence.
 
 Check permission before revealing evidence. Validate witness structure and authenticity before reasoning. Zero admissible completions means inconsistent. Otherwise, agreement across every completion establishes the answer and disagreement leaves it underdetermined. A permitted query about a recorded report can use that report directly without assuming the reported result was correct.
 
@@ -171,15 +180,7 @@ Apply visibility before assigning public identifiers, ordering, counting or comp
 
 ## Acceptance experiment
 
-Freeze the fixture, independent expected answers and resource limits before running. Use disposable local state and recorded inputs. No network, paid inference, live credentials or production integrations are required.
-
-1. Verify pinned compiler and runtime artifacts, successful admission and identical decoded requests. Stop the Echo arm on any mismatch. Preserve the failing inputs and identify the owner.
-2. Generate the lawpack and both clients twice. Compare digests and verify independently authored expectations in both languages. A deliberately stale binding must fail.
-3. Submit an agent-authored Ambyte program that creates K and attaches S and F through the API. Traverse the resulting native graph and compare its exact typed topology with Figure 2.
-4. Attempt unauthorized mutation, malformed input and duplicate submission. Verify atomicity and the absence of duplicate graph effects.
-5. Run Table 2, hidden-history twins and frontier rewinds. Verify witnesses in a separate Rust process without the producer's graph or evaluator. Remove each necessary dependency and test contradictory valid receipts.
-6. Terminate a child process before and after durable acceptance. Recover in a fresh process using Echo's log. Distinguish pending, applied and denied operations from evidence. Verify that retries cannot duplicate the rewrite.
-7. Report build reproducibility, admission, graph fidelity, observer isolation, verification and recovery separately. Record discovery, construction and verification CPU, witness bytes and relevant history bytes. Preserve failures and untested cases.
+The [separate pilot proposal](0003-pilot.md) defines fixtures and stop conditions. Require gates 0 through 5 in order. Establish compiler and runtime compatibility, generate the contract, execute native graph rewrites, evaluate observer judgments, verify independently and finally test recovery. At the first failure preserve the evidence, identify the owner and leave later gates untested. No substitute backend can pass a gate.
 
 Require zero unjustified definite answers, unnecessary refusals on the frozen answerable cases, hidden-field differences, unauthorized effects and duplicate rewrites. A blocked gate leaves the dependent claim untested. Passing this example would demonstrate feasibility for the stated vocabulary and fault model only.
 

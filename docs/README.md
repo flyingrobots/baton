@@ -76,4 +76,6 @@ autonomous delivery or recovery.
 
 [Counterpoint Study 3, RFC 0002](rfcs/0002-evidence-sufficiency.md) tests when an observer has enough evidence to stop exploring or verify a decision. [ADR 0002](adr/0002-evidence-sufficiency.md) records the owner’s approval and three amendments.
 
-[The proposed claims lawpack, RFC 0003](rfcs/0003-claims-lawpack.md) describes how Wesley, Ambyte and Echo could support programmable orchestration and independently verifiable claims.
+[The claims lawpack design, RFC 0003](rfcs/0003-claims-lawpack.md) describes how Wesley, Ambyte and Echo could support programmable orchestration and independently verifiable claims.
+
+[ADR 0003](adr/0003-claims-lawpack.md) approves the design only. The [offline pilot proposal](rfcs/0003-pilot.md) awaits authorization.
