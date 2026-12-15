@@ -9,7 +9,7 @@ created: 2026-12-15T13:00:00Z
 
 # RFC 0003 pilot — Verify one review claim through Echo
 
-**Gate 0 accepted. Gate 1 authorized for six hours.** The [compatibility ledger](../../experiments/counterpoint/reconciliation.md) binds the two accepted workspace vectors. Freeze the generator inputs and independent behavioral oracle before generation. Detect semantic drift even with identical wire shape. Carry execution-only checks forward without running them. Return at completion or the eight-hour cumulative checkpoint. Gates 2–5 remain unauthorized.
+**Gate 0 accepted. Gate 1 blocked at [lawpack authoring](../../experiments/counterpoint/generation/README.md).** The [compatibility ledger](../../experiments/counterpoint/reconciliation.md) binds the two accepted workspace vectors. Freeze the generator inputs and independent behavioral oracle before generation. Detect semantic drift even with identical wire shape. Carry execution-only checks forward without running them. Return at completion or the eight-hour cumulative checkpoint. Gates 2–5 remain unauthorized.
 
 ## Scope and prerequisites
 

@@ -78,4 +78,4 @@ autonomous delivery or recovery.
 
 [The claims lawpack design, RFC 0003](rfcs/0003-claims-lawpack.md) describes how Wesley, Ambyte and Echo could support programmable orchestration and independently verifiable claims.
 
-[ADR 0003](adr/0003-claims-lawpack.md) approves the design only. The [offline pilot](rfcs/0003-pilot.md) cleared [Gate 0](../experiments/counterpoint/reconciliation.md) for two vectors and authorized generation only.
+[ADR 0003](adr/0003-claims-lawpack.md) approves the design only. The [offline pilot](rfcs/0003-pilot.md) cleared [Gate 0](../experiments/counterpoint/reconciliation.md) for two vectors and authorized generation only. [Gate 1](../experiments/counterpoint/generation/README.md) stopped at lawpack authoring.
