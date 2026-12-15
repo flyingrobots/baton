@@ -75,3 +75,5 @@ autonomous delivery or recovery.
 [Counterpoint, RFC 0001](rfcs/0001-counterpoint.md) asks whether an agent can evaluate several proposals from one starting point while retaining a separate decision about which change to apply. [ADR 0001](adr/0001-counterpoint-study.md) authorizes the study and defers journal selection.
 
 [Counterpoint Study 3, RFC 0002](rfcs/0002-evidence-sufficiency.md) tests when an observer has enough evidence to stop exploring or verify a decision. [ADR 0002](adr/0002-evidence-sufficiency.md) records the owner’s approval and three amendments.
+
+[The proposed claims lawpack, RFC 0003](rfcs/0003-claims-lawpack.md) describes how Wesley, Ambyte and Echo could support programmable orchestration and independently verifiable claims.
