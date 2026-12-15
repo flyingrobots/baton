@@ -1,0 +1,65 @@
+{
+  "pins": {
+    "ambyte": "0d43e29c8093dd86d5a077c3e8806530b9c3551a",
+    "echo": "d35b68a24e35fa89bec46b2b88e59d343d1e457e"
+  },
+  "pairs": [
+    {
+      "ambyte": {
+        "artifact": "fixtures/lawpack/workspace-snapshot/observe-workspace.core.cbor",
+        "raw_sha256": "86fa2cf6ed6edf12a92ca4bbf7d576f2a5eab32c2ff9a84a12ca25e7b843e3f6",
+        "declared": "sha256:2ccc73ee37e71d5392d017d26af5e7212eb0350a71e3a3a7f4bb885d51269490"
+      },
+      "echo": {
+        "artifact": "crates/warp-core/tests/fixtures/external_action/observe-workspace.core.cbor",
+        "raw_sha256": "455783fc9424ad20593c8171bcf329b0a54d54dcaf228590421958178ae20772",
+        "declared": "sha256:8c99118cefb996cda44a860fd8a04a136ac81bf98356c8b909a31b28da136598"
+      },
+      "same_bytes": false,
+      "same_identity": false
+    },
+    {
+      "ambyte": {
+        "artifact": "fixtures/lawpack/workspace-snapshot/observe-workspace.target-ir.cbor",
+        "raw_sha256": "9fc28d791ef91a2e7cecfca9244f1bf3826665d715ebaf00f73ef5f782ea82a9",
+        "declared": "sha256:ae305d65d8adcaa1471ffd2ab516968f9bf12aaa159634c8b99dd47bdd446c9c"
+      },
+      "echo": {
+        "artifact": "crates/warp-core/tests/fixtures/external_action/observe-workspace.target-ir.cbor",
+        "raw_sha256": "16b7f7962596dad7c6f9f3f250a4cf60185c031790946ada8228fcaae64329f1",
+        "declared": "sha256:29cce7912efa7d2923b0c5631339bbac680c042b837ee1f4666aca2d746d3bfe"
+      },
+      "same_bytes": false,
+      "same_identity": false
+    },
+    {
+      "ambyte": {
+        "artifact": "fixtures/lawpack/workspace-patch/apply-validated-patch.core.cbor",
+        "raw_sha256": "d7d11106b50d2c63606accbec221067afe86d0bb72098f9ef074d6e01e4e87ad",
+        "declared": "sha256:8b5244a21307df50afb28f95860ef5b6d5849e90834edfc583741ee671717a3e"
+      },
+      "echo": {
+        "artifact": "crates/warp-core/tests/fixtures/external_action_patch/apply-validated-patch.core.cbor",
+        "raw_sha256": "c3ed5eafb6c1940f0533effc68b7202e4e66ead1f3963601c505e50304fe83d3",
+        "declared": "sha256:61ae6cb0319041d92681c06eedcbd28779d1aab4cbb289187fd57fc5065ece2f"
+      },
+      "same_bytes": false,
+      "same_identity": false
+    },
+    {
+      "ambyte": {
+        "artifact": "fixtures/lawpack/workspace-patch/apply-validated-patch.target-ir.cbor",
+        "raw_sha256": "fc1d262af3da243b50a65ab4b726f049c0b3820f39d997b81eca7d7ffad2dbf5",
+        "declared": "sha256:b83cf5d848b9a65ef91ae2dfa26b8e62b5eb28bd297b67888661cce824f1f39d"
+      },
+      "echo": {
+        "artifact": "crates/warp-core/tests/fixtures/external_action_patch/apply-validated-patch.target-ir.cbor",
+        "raw_sha256": "a2f38eb4016f8fdbf03fd42f381114d6cdb37425cbe367f66ad0f14af8d2e5c1",
+        "declared": "sha256:7aa0f5e9f1091a9b73d36a8a90bd071fc605bfd457b4722f69331a0207911c17"
+      },
+      "same_bytes": false,
+      "same_identity": false
+    }
+  ],
+  "gate": "stop"
+}
