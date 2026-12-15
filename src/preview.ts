@@ -529,7 +529,7 @@ export function viewport(
     summary.splice(
       0,
       summary.length,
-      mode + " · " + clock(time),
+      right(mode + " · " + clock(time), done ? "" : "Workers unknown"),
       tabBar,
       paint(tone, state + "   " + total + "/3 merged   " + pct + "%"),
       clipToWidth(selected, width),
