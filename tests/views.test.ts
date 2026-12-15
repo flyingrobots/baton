@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { replayApp } from "../src/frame";
+import { stripAnsi, surfaceToString } from "@flyingrobots/bijou";
+import { replayApp, workspace } from "../src/frame";
 import { initial, navigate, render, viewport } from "../src/preview";
 import { frames } from "../src/replay";
 import { timelineInput } from "../src/timeline";
@@ -157,7 +158,24 @@ test("paging reaches the last evidence line at the framed footer breakpoint", ()
       model,
     );
   }
-  expect(model.pageModels.replay.scroll).toBe(
-    viewport(replay, 95, 19, replay.color, true).last,
+  function screen() {
+    const surface = app.view(model);
+    if (!("cells" in surface)) throw Error("expected surface");
+    return stripAnsi(surfaceToString(surface, workspace.ctx!.style));
+  }
+  expect(screen()).toContain("Supervisor remained running");
+  [model] = app.update(
+    {
+      type: "mouse",
+      action: "scroll-up",
+      col: 3,
+      row: 4,
+      button: "none",
+      alt: false,
+      ctrl: false,
+      shift: false,
+    },
+    model,
   );
+  expect(screen()).not.toContain("Supervisor remained running");
 });
