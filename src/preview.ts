@@ -315,7 +315,22 @@ export function viewport(
       gantt,
       ctx,
     });
-    const selected = geometry?.get(gantt.selected);
+    const markers = new Map<string, string>();
+    for (const [id, cell] of geometry ?? []) {
+      const symbol =
+        cell.phase === "Draft"
+          ? "○"
+          : cell.phase.startsWith("CI")
+            ? "◷"
+            : cell.phase === "Review"
+              ? "●"
+              : cell.phase === "Merged"
+                ? "◆"
+                : id === gantt.selected
+                  ? "▣"
+                  : "┃";
+      markers.set(cell.x + "," + cell.y, symbol);
+    }
     add(paint(muted, "Observed time · UTC"));
     for (let y = 0; y < surface.height; y++) {
       let line = "",
@@ -326,8 +341,8 @@ export function viewport(
           ? cell.fg === palette.amber
             ? ciGlyph
             : "▄"
-          : cell.char === "◆" && selected?.x === x && selected.y === y
-            ? "▣"
+          : cell.char === "◆"
+            ? (markers.get(x + "," + y) ?? cell.char)
             : cell.char;
         const tone = typeof cell.fg === "string" && color ? cell.fg : "";
         if (tone !== lastTone) {
@@ -344,11 +359,12 @@ export function viewport(
       paint(teal, "▄ Draft → commit") +
         "   " +
         paint(amber, ciGlyph + " Docs CI"),
-      paint(blue, "◆ Commit   ") +
-        paint(purple, "◆ Review") +
+      paint(teal, "○ Draft   ") + paint(amber, "◷ CI started"),
+      paint(blue, "┃ Commit   ") +
+        paint(purple, "● Review") +
         paint(green, "   ◆ Merged"),
     );
-    if (focus) add("Selected commit " + focus.head);
+    if (focus) add("▣ Selected commit " + focus.head);
   }
   function evidence() {
     add(clock(job.draft) + "   Draft opened");
@@ -377,7 +393,12 @@ export function viewport(
             : "Retry requires a decision",
         ),
       );
-    add("", url(job.pr), "GitHub · 14 Dec 2026 · UTC", "Offsets from 18:23:38");
+    add(
+      "",
+      ...(url(job.pr).match(new RegExp(".{1," + width + "}", "g")) ?? []),
+      "GitHub · 14 Dec 2026 · UTC",
+      "Offsets from 18:23:38",
+    );
     if (job.id === 2)
       add(
         "00:00   Scheduler interrupted",
