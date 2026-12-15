@@ -123,3 +123,20 @@ test("Timeline groups observed spans on the Bijou UTC axis", () => {
   expect(screen).toContain("◆");
   expect(screen).toContain("18:31:23");
 });
+
+test("compact evidence keeps the full PR address", () => {
+  const text = render(navigate(initial, "6"), 38, 80);
+  expect(text.replace(/\s/g, "")).toContain(
+    "https://github.com/flyingrobots/hexagon/pull/29",
+  );
+});
+
+test("monochrome markers distinguish pending spans and completed events", () => {
+  const early = render({ ...initial, view: 5, frame: 0 }, 100, 30);
+  expect(early).toMatch(/#4 Architecture facts .*○/);
+  expect(early).toMatch(/Draft 107s.*▣.*◷/);
+  expect(early).not.toMatch(/Draft 107s.*◆/);
+  const chart = render(navigate(initial, "5"), 120, 32);
+  expect(chart).toMatch(/Draft 107s.*▣.*●.*◆/);
+  expect(chart).toContain("● Review");
+});
