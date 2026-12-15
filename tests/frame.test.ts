@@ -85,3 +85,44 @@ test("transient tiny resizes never draw negative-width progress", () => {
       viewport({ ...initial, frame: 0 }, columns, 6, true, true),
     ).not.toThrow();
 });
+
+test("one tab strip follows selection and accepts clicks", () => {
+  const app = replayApp();
+  const [base] = app.init();
+  for (const columns of [38, 80, 132]) {
+    let m = { ...base, columns, rows: 30 };
+    const lines = () =>
+      stripAnsi(surfaceToString(app.view(m), workspace.ctx!.style)).split("\n");
+    const row = lines().findIndex((line) => line.includes("[1 Overview]"));
+    expect(row).toBeGreaterThan(0);
+    expect(lines().join("\n")).not.toContain("Review and Merge checkpoints");
+    for (const [i, name] of [
+      "Overview",
+      "Plan",
+      "Tasks",
+      "Execution",
+      "Timeline",
+      "Evidence",
+      "Tokens",
+    ].entries()) {
+      const col = lines()[row].indexOf(String(i + 1));
+      expect(col).toBeGreaterThan(0);
+      [m] = app.update(
+        {
+          type: "mouse",
+          action: "press",
+          button: "left",
+          row,
+          col,
+          alt: false,
+          ctrl: false,
+          shift: false,
+        },
+        m,
+      );
+      expect(lines()[row]).toContain("[" + (i + 1) + " " + name + "]");
+      expect(m.pageModels.replay.view).toBe(i + 1);
+      expect(m.pageModels.replay.frame).toBe(base.pageModels.replay.frame);
+    }
+  }
+});
