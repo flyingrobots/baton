@@ -12,6 +12,8 @@ created: 2026-12-15T17:30:00Z
 
 The [modern Echo verification](modern-echo.md) follows this historical comparison and tests a separate candidate generation.
 
+The [Claims mapping checkpoint](mapping.md) compares Jim’s checked edit schedule with two compiler probes and records the remaining proof obligations.
+
 ## Target evidence
 
 The comparison used Ambyte `0d43e29c8093dd86d5a077c3e8806530b9c3551a` and Echo `5739b8e785060ab22d64d15849319b36af08bbfa` on production base `d35b68a24e35fa89bec46b2b88e59d343d1e457e`. Compare Ambyte's `fixtures/providers/echo-package/v1` with Echo's `schemas/edict-provider/package/v1`.

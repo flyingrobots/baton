@@ -1,0 +1,31 @@
+{
+  "scope": "Independent requirements for later execution. No Claims outcomes observed.",
+  "basis": {"frontier": "H", "revision": "R", "attempt": "7", "source": "S", "authenticatedPass": true, "occurrences": {"K": true, "K2": true, "K3": false}, "supports": ["K"], "contradicts": [], "nextAuthorized": "K2"},
+  "default": "attachReceipt(K2,S) at H. Unless overridden, the operation is authorized and the representation is certified.",
+  "cases": [
+    ["append", "unchanged", "append K2 at supports ordinal 1"],
+    ["polarity", "authorize K3 instead and request K3", "append K3 at contradicts ordinal 0"],
+    ["duplicate", "request K with the original receipt and binding", "return existing relation without writes"],
+    ["repeat-assert", "assert R/7 pass with a fresh authorized submission", "new occurrence and existing proposition"],
+    ["assert-reuse", "repeat assertion submission ID with inverted verdict", "refuse"],
+    ["assert-substitute", "substitute another occurrence ID for the derived ID", "refuse"],
+    ["assert-missing", "omit the revision record and claim it is present", "refuse"],
+    ["anchor", "supply an unanchored atom with equal fields", "refuse"],
+    ["fabrication", "substitute a graph lookalike for authenticated S", "refuse"],
+    ["source-binding", "S is authentic for another attempt", "refuse"],
+    ["omission", "omit the protected membership dependency", "refuse"],
+    ["concealed-conflict", "K2 is already linked to S on the opposite side and the preparer omits it", "refuse"],
+    ["hidden", "membership unavailable under the required domain", "hold without disclosure"],
+    ["forged-order", "offer ordinal 0 instead of the next slot", "refuse"],
+    ["hole", "occupied ordinals 0 and 2 with head length 3 and no valid continuity evidence", "refuse"],
+    ["collision", "two different relationships claim ordinal 0", "refuse"],
+    ["capacity", "sixteen distinct supports already present and K2 absent", "refuse"],
+    ["scan-limit", "incomplete scan offered as complete without independent closure", "refuse"],
+    ["race", "two authorized appends prepared against the same head", "at most one consumes that head; reject stale preparation and recheck precedence"],
+    ["replay", "reopen after append with reverse physical edge enumeration", "preserve K then K2, no second append"],
+    ["stale", "authority epoch or frontier changed after preparation", "refuse"],
+    ["unsealed", "unverified index offered without complete range evidence", "hold"],
+    ["budget", "preparation exhausts its reserved allowance", "hold without dispatch"]
+  ],
+  "failureRule": "All refusals and holds leave zero domain writes. No fallback discovery."
+}
