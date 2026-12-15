@@ -135,7 +135,7 @@ class Journal:
                     original=identity(journal.target),
                     operation=root.name,
                     path="guide.md",
-                    version=1,
+                    version=2,
                 ),
             )
             append(db, events, "selected", evidence["choice"])
@@ -214,12 +214,25 @@ class Journal:
 
         self.permit = grant
 
+    def dispatch(self, grant: Grant) -> None:
+        """Commit before any writer can touch the target."""
+        with self.transaction() as (db, events):
+            require(self.permit == grant and events[0]["data"]["version"] == 2)
+            bound = self.binding(events, grant)
+            require(events[-1]["kind"] == "claimed" and events[-1]["data"] == bound)
+            require(self.original(events[0]["data"]))
+            append(db, events, "dispatched", bound)
+
     def apply(self, grant: Grant, crash: bool = False) -> None:
+        self.dispatch(grant)
+        self.write(grant, crash)
+
+    def write(self, grant: Grant, crash: bool = False) -> None:
         with self.transaction() as (db, events):
             require(self.permit == grant)
             self.permit = None
             bound = self.binding(events, grant)
-            require(events[-1]["kind"] == "claimed" and events[-1]["data"] == bound)
+            require(events[-1]["kind"] == "dispatched" and events[-1]["data"] == bound)
             require(self.original(events[0]["data"]))
             patch = self.root / bound["candidate"]
             identity(patch)
@@ -244,12 +257,13 @@ class Journal:
     def recover(self, crash: bool = False) -> str:
         with self.transaction() as (db, events):
             last = events[-1]
-            if last["kind"] != "claimed":
+            if last["kind"] not in ("claimed", "dispatched"):
                 return last["kind"]
             bound = last["data"]
             proof = self.root / ("proof-" + str(bound["attempt"]))
             ok = (
-                proof.exists()
+                (last["kind"] == "dispatched" or events[0]["data"]["version"] == 1)
+                and proof.exists()
                 and identity(proof) == identity(self.target)
                 and digest(self.target.read_bytes()) == bound["patch"]
             )
@@ -267,4 +281,10 @@ class Journal:
             )
             require(self.original(events[0]["data"]))
             require(not (self.root / f"proof-{grant.attempt}").exists())
+            require(
+                events[0]["data"]["version"] == 2
+                and events[-2]["kind"] == "claimed"
+                and events[-2]["data"] == events[-1]["data"]
+            )
+            append(db, events, "never-dispatched", events[-1]["data"])
             append(db, events, "released", grant.epoch + 1)

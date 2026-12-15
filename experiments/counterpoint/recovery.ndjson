@@ -1,0 +1,70 @@
+{"round": 0, "scenario": "before", "result": "selected", "events": ["evaluated", "selected"]}
+{"round": 0, "scenario": "claimed", "result": "unknown", "events": ["evaluated", "selected", "claimed", "unknown", "never-dispatched", "released", "claimed"]}
+{"round": 0, "scenario": "dispatch", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 0, "scenario": "replace", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 0, "scenario": "settled", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 0, "scenario": "restore", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 0, "scenario": "reconcile", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 1, "scenario": "before", "result": "selected", "events": ["evaluated", "selected"]}
+{"round": 1, "scenario": "claimed", "result": "unknown", "events": ["evaluated", "selected", "claimed", "unknown", "never-dispatched", "released", "claimed"]}
+{"round": 1, "scenario": "dispatch", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 1, "scenario": "replace", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 1, "scenario": "settled", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 1, "scenario": "restore", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 1, "scenario": "reconcile", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 2, "scenario": "before", "result": "selected", "events": ["evaluated", "selected"]}
+{"round": 2, "scenario": "claimed", "result": "unknown", "events": ["evaluated", "selected", "claimed", "unknown", "never-dispatched", "released", "claimed"]}
+{"round": 2, "scenario": "dispatch", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 2, "scenario": "replace", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 2, "scenario": "settled", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 2, "scenario": "restore", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 2, "scenario": "reconcile", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 3, "scenario": "before", "result": "selected", "events": ["evaluated", "selected"]}
+{"round": 3, "scenario": "claimed", "result": "unknown", "events": ["evaluated", "selected", "claimed", "unknown", "never-dispatched", "released", "claimed"]}
+{"round": 3, "scenario": "dispatch", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 3, "scenario": "replace", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 3, "scenario": "settled", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 3, "scenario": "restore", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 3, "scenario": "reconcile", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 4, "scenario": "before", "result": "selected", "events": ["evaluated", "selected"]}
+{"round": 4, "scenario": "claimed", "result": "unknown", "events": ["evaluated", "selected", "claimed", "unknown", "never-dispatched", "released", "claimed"]}
+{"round": 4, "scenario": "dispatch", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 4, "scenario": "replace", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 4, "scenario": "settled", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 4, "scenario": "restore", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 4, "scenario": "reconcile", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 5, "scenario": "before", "result": "selected", "events": ["evaluated", "selected"]}
+{"round": 5, "scenario": "claimed", "result": "unknown", "events": ["evaluated", "selected", "claimed", "unknown", "never-dispatched", "released", "claimed"]}
+{"round": 5, "scenario": "dispatch", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 5, "scenario": "replace", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 5, "scenario": "settled", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 5, "scenario": "restore", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 5, "scenario": "reconcile", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 6, "scenario": "before", "result": "selected", "events": ["evaluated", "selected"]}
+{"round": 6, "scenario": "claimed", "result": "unknown", "events": ["evaluated", "selected", "claimed", "unknown", "never-dispatched", "released", "claimed"]}
+{"round": 6, "scenario": "dispatch", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 6, "scenario": "replace", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 6, "scenario": "settled", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 6, "scenario": "restore", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 6, "scenario": "reconcile", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 7, "scenario": "before", "result": "selected", "events": ["evaluated", "selected"]}
+{"round": 7, "scenario": "claimed", "result": "unknown", "events": ["evaluated", "selected", "claimed", "unknown", "never-dispatched", "released", "claimed"]}
+{"round": 7, "scenario": "dispatch", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 7, "scenario": "replace", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 7, "scenario": "settled", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 7, "scenario": "restore", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 7, "scenario": "reconcile", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 8, "scenario": "before", "result": "selected", "events": ["evaluated", "selected"]}
+{"round": 8, "scenario": "claimed", "result": "unknown", "events": ["evaluated", "selected", "claimed", "unknown", "never-dispatched", "released", "claimed"]}
+{"round": 8, "scenario": "dispatch", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 8, "scenario": "replace", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 8, "scenario": "settled", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 8, "scenario": "restore", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 8, "scenario": "reconcile", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 9, "scenario": "before", "result": "selected", "events": ["evaluated", "selected"]}
+{"round": 9, "scenario": "claimed", "result": "unknown", "events": ["evaluated", "selected", "claimed", "unknown", "never-dispatched", "released", "claimed"]}
+{"round": 9, "scenario": "dispatch", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 9, "scenario": "replace", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 9, "scenario": "settled", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}
+{"round": 9, "scenario": "restore", "result": "unknown", "events": ["evaluated", "selected", "claimed", "dispatched", "unknown"]}
+{"round": 9, "scenario": "reconcile", "result": "success", "events": ["evaluated", "selected", "claimed", "dispatched", "success"]}

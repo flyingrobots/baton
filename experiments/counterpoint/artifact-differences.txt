@@ -1,0 +1,34 @@
+fixtures/lawpack/workspace-snapshot/observe-workspace.core.cbor
+/intents/observe/body/nodes/0/inputSchema/digest/1 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb => c390651d8975c49ff148a332feba4054a53fa9867e0412c1c303e0771cda1096
+/intents/observe/body/nodes/0/reconciliationLaw/digest/1 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd => 352dab01263aa1a1f01a8ac213be0debef1bf23d7b522dce24527993124315c9
+/intents/observe/body/nodes/0/settlementSchema/digest/1 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc => efff3be35fba0aeeadc59e73fe771cb42213d390a269bbc5b2e24a028bb84832
+/types/ObserveInput/fields/basis examples.workspace_observer@1.ObserveInput.basis => Bytes<max=32>
+/types/ObserveInput/fields/payload examples.workspace_observer@1.ObserveInput.payload => Bytes<max=1024>
+/types/ObserveInput/fields/scope examples.workspace_observer@1.ObserveInput.scope => Bytes<max=32>
+/types/ObserveInput.basis {'max': 32, 'kind': 'Bytes'} => MISSING
+/types/ObserveInput.maxAttempts {'kind': 'U32'} => MISSING
+/types/ObserveInput.maxSettlementBytes {'kind': 'U64'} => MISSING
+/types/ObserveInput.payload {'max': 1024, 'kind': 'Bytes'} => MISSING
+/types/ObserveInput.scope {'max': 32, 'kind': 'Bytes'} => MISSING
+fixtures/lawpack/workspace-snapshot/observe-workspace.target-ir.cbor
+/intents/observe/externalActionRequests/0/inputSchema/digest/1 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb => c390651d8975c49ff148a332feba4054a53fa9867e0412c1c303e0771cda1096
+/intents/observe/externalActionRequests/0/reconciliationLaw/digest/1 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd => 352dab01263aa1a1f01a8ac213be0debef1bf23d7b522dce24527993124315c9
+/intents/observe/externalActionRequests/0/settlementSchema/digest/1 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc => efff3be35fba0aeeadc59e73fe771cb42213d390a269bbc5b2e24a028bb84832
+/semanticClosure/sourceCore/digest/1 8c99118cefb996cda44a860fd8a04a136ac81bf98356c8b909a31b28da136598 => 2ccc73ee37e71d5392d017d26af5e7212eb0350a71e3a3a7f4bb885d51269490
+fixtures/lawpack/workspace-patch/apply-validated-patch.core.cbor
+/intents/applyValidated/body/nodes/0/inputSchema/digest/1 9999999999999999999999999999999999999999999999999999999999999999 => a815f7baa77c260f9c84a73552b6cab244900fcf27db7d8384d473a59c7e8607
+/intents/applyValidated/body/nodes/0/reconciliationLaw/digest/1 7777777777777777777777777777777777777777777777777777777777777777 => efa7abd9a5f485994aab71ca796c9762b0f7676262b847750d5310e435da3194
+/intents/applyValidated/body/nodes/0/settlementSchema/digest/1 8888888888888888888888888888888888888888888888888888888888888888 => b74398fa5a7a997ccf3af3ee225bb2ef6eb776182d32789d7f8252eadb983a4d
+/types/ApplyPatchInput/fields/authority examples.workspace_patcher@1.ApplyPatchInput.authority => Bytes<max=32>
+/types/ApplyPatchInput/fields/basis examples.workspace_patcher@1.ApplyPatchInput.basis => Bytes<max=32>
+/types/ApplyPatchInput/fields/patch examples.workspace_patcher@1.ApplyPatchInput.patch => Bytes<max=65536>
+/types/ApplyPatchInput.authority {'max': 32, 'kind': 'Bytes'} => MISSING
+/types/ApplyPatchInput.basis {'max': 32, 'kind': 'Bytes'} => MISSING
+/types/ApplyPatchInput.maxAttempts {'kind': 'U32'} => MISSING
+/types/ApplyPatchInput.maxSettlementBytes {'kind': 'U64'} => MISSING
+/types/ApplyPatchInput.patch {'max': 65536, 'kind': 'Bytes'} => MISSING
+fixtures/lawpack/workspace-patch/apply-validated-patch.target-ir.cbor
+/intents/applyValidated/externalActionRequests/0/inputSchema/digest/1 9999999999999999999999999999999999999999999999999999999999999999 => a815f7baa77c260f9c84a73552b6cab244900fcf27db7d8384d473a59c7e8607
+/intents/applyValidated/externalActionRequests/0/reconciliationLaw/digest/1 7777777777777777777777777777777777777777777777777777777777777777 => efa7abd9a5f485994aab71ca796c9762b0f7676262b847750d5310e435da3194
+/intents/applyValidated/externalActionRequests/0/settlementSchema/digest/1 8888888888888888888888888888888888888888888888888888888888888888 => b74398fa5a7a997ccf3af3ee225bb2ef6eb776182d32789d7f8252eadb983a4d
+/semanticClosure/sourceCore/digest/1 61ae6cb0319041d92681c06eedcbd28779d1aab4cbb289187fd57fc5065ece2f => 8b5244a21307df50afb28f95860ef5b6d5849e90834edfc583741ee671717a3e

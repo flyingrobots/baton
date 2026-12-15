@@ -25,8 +25,8 @@ def limits():
         resource.setrlimit(key, (value, value))
 
 
-def run(args, timeout=60):
-    directory = tempfile.TemporaryDirectory(delete=False)
+def run(args, timeout=60, shared=None, expected=0):
+    directory = shared or tempfile.TemporaryDirectory(delete=False)
     root = Path(directory.name).resolve()
     try:
         policy = (
@@ -34,7 +34,9 @@ def run(args, timeout=60):
             + json.dumps(str(root))
             + ')(literal "/dev/null"))'
         )
-        log = root / "output"
+        log = root / (
+            "output" if shared is None else "log-" + str(len(list(root.glob("log-*"))))
+        )
         deadline = time.monotonic() + timeout
         with log.open("wb") as out:
             child = subprocess.Popen(
@@ -87,12 +89,13 @@ def run(args, timeout=60):
                     child.kill()
                 child.wait()
         output = log.read_text()
-        if child.returncode:
-            raise SystemExit(output or child.returncode)
+        if child.returncode != expected:
+            raise RuntimeError((child.returncode, output))
     except BaseException as exc:
         print(f"Stopped {args!r} ({exc}). Evidence retained in {root}", file=sys.stderr)
         raise
-    directory.cleanup()
+    if shared is None:
+        directory.cleanup()
     return output
 
 
@@ -102,6 +105,15 @@ if __name__ == "__main__":
     os.chdir(Path(__file__).resolve().parent)
     if sys.argv[1:2] == ["worker"]:
         limits()
+        sys.path.insert(0, str(Path.cwd()))
+        if sys.argv[2:3] == ["fault"]:
+            from death import worker
+
+            worker(*sys.argv[3:])
+            sys.exit(0)
+        if sys.argv[2:] == ["selection"]:
+            runpy.run_path("selection.py", run_name="__main__")
+            sys.exit(0)
         if sys.argv[2:] == ["test"]:
             sys.argv = ["unittest", "discover", "-v"]
             runpy.run_module("unittest", run_name="__main__")
