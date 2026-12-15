@@ -140,3 +140,24 @@ test("monochrome markers distinguish pending spans and completed events", () => 
   expect(chart).toMatch(/Draft 107s.*▣.*●.*◆/);
   expect(chart).toContain("● Review");
 });
+
+test("paging reaches the last evidence line at the framed footer breakpoint", () => {
+  const app = replayApp();
+  const [m] = app.init();
+  const replay = { ...m.pageModels.replay, view: 6, scroll: 0 };
+  let model: typeof m = {
+    ...m,
+    columns: 96,
+    rows: 21,
+    pageModels: { ...m.pageModels, replay },
+  };
+  for (let i = 0; i < 10; i++) {
+    [model] = app.update(
+      { type: "key", key: "pagedown", ctrl: false, alt: false, shift: false },
+      model,
+    );
+  }
+  expect(model.pageModels.replay.scroll).toBe(
+    viewport(replay, 95, 19, replay.color, true).last,
+  );
+});
