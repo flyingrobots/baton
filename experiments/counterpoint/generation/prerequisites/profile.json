@@ -1,0 +1,37 @@
+{
+  "version": "claims.prerequisite/2",
+  "status": "declaration-only",
+  "structuralFreeze": "5821c7b6abb9017b7f22b3ea26b5f21c3cb3a357",
+  "target": {
+    "coordinate": "echo.dpo@2",
+    "profileSha256": "7cadb97e7e2d3f586f3e16ebfe5b357346a33a4e27f3beeb63f0b8889835cc50",
+    "ir": "echo.span-ir/v3",
+    "irSha256": "1322c07670035b2aff3ad959584d19cb506b877ce79873b0de664c94adf45276",
+    "catalog": "echo.dpo.intrinsics/v2",
+    "catalogSha256": "153a609f7ec09d0ffea753e8211729cb7482f94d43c349111afda08a4fbc38d3",
+    "approvedProvider": null
+  },
+  "primitiveGrantsToAgents": [],
+  "eligibility": "proposal only",
+  "transaction": "one authorized intent, all or no domain writes",
+  "basis": ["worldline", "frontier", "schemaDigest", "policyDigest", "operationDigest", "actor", "submissionId", "inputDigest"],
+  "operations": {
+    "assertReview": {
+      "capability": "claims.assert",
+      "reads": ["authorized revision and attempt", "occurrence slot", "proposition key", "anchor slot"],
+      "writes": ["one occurrence", "at most one proposition", "one anchors edge"],
+      "candidateEffects": ["node-atom-read", "ensure-node", "create-node", "ensure-edge"],
+      "forbidden": ["authenticate", "grant", "decide acceptance"],
+      "limits": {"steps": 16384, "readBytes": 8192, "writeBytes": 4096, "inputBytes": 1024, "resultBytes": 1024, "allocatedBytes": 65536, "reads": 12, "writes": 8}
+    },
+    "attachReceipt": {
+      "capability": "claims.attach",
+      "additionalBasis": ["trustRootDigest", "issuerPolicyDigest", "receiptDigest", "authorizedDomain"],
+      "reads": ["occurrence", "anchor", "proposition", "authenticated source and issuer status", "observation slot", "ordered relation ranges", "report slot"],
+      "writes": ["at most one observation", "at most one reported proposition", "reports edge", "one ordered supports or contradicts edge"],
+      "candidateEffects": ["node-atom-read", "outgoing-edge-read", "ensure-node", "ensure-edge"],
+      "forbidden": ["mint source", "choose polarity", "expand visibility", "grant", "decide acceptance"],
+      "limits": {"steps": 32768, "readBytes": 16384, "writeBytes": 8192, "inputBytes": 1024, "resultBytes": 1024, "allocatedBytes": 65536, "reads": 64, "writes": 12, "entriesPerRelation": 16}
+    }
+  }
+}

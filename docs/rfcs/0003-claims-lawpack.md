@@ -58,6 +58,10 @@ Suppose A, B and C have canonical priority in that order. SLAPS chooses C, B, A.
 
 This loop can generate new work during review, recovery or verification. It adds no second scheduler and authorizes no scheduling integration in the generation pilot.
 
+### Requirement for a future coordination RFC
+
+Bound repeated evidence requests. Distinguish new, in-flight, completed but insufficient, authority-blocked and changed-basis obligations. Deduplicate outstanding work by question, domain, basis and required observation. Record the outcome of a completed attempt. Redispatch an exhausted obligation only after a material change to evidence, basis, method or authorized retry conditions, with a fresh budget and authority check. Otherwise retain the qualified answer. This requirement adds no work to the generation pilot.
+
 ## Baton as an Ambyte program
 
 Consider a coordinator waiting for an independent review. An operation node names its task, current revision and applicable policy. A review obligation points to that revision. A receipt about a superseded revision remains in history but cannot discharge the current obligation.
@@ -132,6 +136,12 @@ Wesley must preserve stable type and operation identities, edge direction, cardi
 Keep behavior that SDL cannot express in reviewed Ambyte source. Link each operation identity to its implementation and verify the signature and effect envelope. A manifest records provenance. It cannot establish behavioral equivalence by itself.
 
 Build twice from pinned inputs and compare canonical artifact digests per target. Check regenerated files against committed outputs. Run cross-language round trips and independent golden cases, including reversed edges, omitted required fields, unknown variants and out-of-range values. Require explicit compatibility review for a changed meaning even when the wire shape stays identical. Retain old contracts for historical replay.
+
+## Domain operations and primitive effects
+
+The application SDL owns vocabulary, structure and operation signatures. Wesley projects those declarations. Reviewed Ambyte intents implement domain behavior and invariants. A lawpack declares the vocabulary and primitive effects. A digest-pinned target adapter maps those effects to supported intrinsics. Echo admits computation, executes it and witnesses transitions.
+
+Treat assertReview and attachReceipt as domain operations composed from primitives. Declare the actor capability, causal basis, reads, writes, effect composition and resource budget separately. The permission to attach a receipt does not name its footprint. Agents may propose domain requests. Direct primitive writes to protected claims and provenance are outside their grants. The [revised profile](../../experiments/counterpoint/generation/prerequisites/README.md) describes the enforcement obligations still to prove.
 
 ## Native claims and semantic operations
 
