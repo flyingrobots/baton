@@ -1,3 +1,4 @@
+import { palette } from "./theme";
 import { inspect, jobs, type State } from "./replay";
 
 function stamp(seconds: number) {
@@ -10,7 +11,10 @@ function stamp(seconds: number) {
 // Supply no inferred ends. A start with no observed finish is a point.
 export function timelineInput(state: State) {
   const lines = ["gantt", "dateFormat YYYY-MM-DD HH:mm:ss"];
-  const intervals: Record<string, { lane: string; phase: string }> = {};
+  const intervals: Record<
+    string,
+    { lane: string; phase: string; color: string; laneColor: string }
+  > = {};
   let selected = "";
   for (const [index, job] of jobs.entries()) {
     const { attempts, head, time, reviewed, merged } = inspect(job, state);
@@ -21,7 +25,21 @@ export function timelineInput(state: State) {
       lines.push(
         `${phase} :${duration ? "" : "milestone, "}${id}, ${stamp(start)}, ${duration}s`,
       );
-      intervals[id] = { lane, phase };
+      intervals[id] = {
+        lane,
+        phase,
+        laneColor: index === state.index ? palette.teal : palette.ivory,
+        color:
+          phase === "Draft"
+            ? palette.teal
+            : phase.startsWith("CI")
+              ? palette.amber
+              : phase === "Review"
+                ? palette.purple
+                : phase === "Merged"
+                  ? palette.green
+                  : palette.blue,
+      };
     }
     record("draft" + job.id, "Draft", job.draft, attempts[0]?.commit);
     for (const [i, a] of attempts.entries()) {

@@ -1,3 +1,5 @@
+import { renderGanttToSurface } from "@flyingrobots/bijou/gantt";
+import { timelineInput } from "./timeline";
 import { tokenFlow } from "./tokens";
 import { commits, observations } from "./history";
 import {
@@ -302,74 +304,51 @@ export function viewport(
     return j === job ? paint(teal, label) : label;
   }
   function timeline() {
+    const { source, gantt } = timelineInput(s);
+    if (!Object.keys(gantt.intervals).length) {
+      add("No events observed");
+      return;
+    }
     const ciGlyph = color ? "▄" : "▀";
-    const n = width - (wide ? 48 : 12);
-    const axis = right("00:00", clock(time), n);
-    const mid = Math.floor((n - 5) / 2);
-    if (rows > 31) add("");
-    add(
-      paint(
-        muted,
-        (wide ? "  TASK                   PR      " : "      ") +
-          (n >= 20
-            ? axis.slice(0, mid) +
-              clock(Math.floor(time / 2)) +
-              axis.slice(mid + 5)
-            : axis),
-      ),
-    );
-    for (const item of items) {
-      const j = item.job;
-      const track = Array<string>(n).fill(" ");
-      const position = (t: number) => Math.floor((t / time) * (n - 1));
-      const mark = (t: number, hue: string, symbol: string) => {
-        track[position(t)] = paint(hue, symbol);
-      };
-      const first = item.attempts[0];
-      if (first && first.commit > j.draft)
-        track.fill(paint(teal, "▄"), position(j.draft), position(first.commit));
-      else mark(j.draft, teal, "D");
-      for (const a of item.attempts) {
-        if (a.start <= time && a.end > time) mark(a.start, amber, "○");
-        if (a.start <= time && a.end <= time && a.end > a.start)
-          track.fill(
-            paint(amber, ciGlyph),
-            position(a.start),
-            Math.max(position(a.start) + 1, position(a.end)),
-          );
+    const { surface, geometry } = renderGanttToSurface(source, {
+      width,
+      gantt,
+      ctx,
+    });
+    const selected = geometry?.get(gantt.selected);
+    add(paint(muted, "Observed time · UTC"));
+    for (let y = 0; y < surface.height; y++) {
+      let line = "",
+        lastTone = "";
+      for (let x = 0; x < surface.width; x++) {
+        const cell = surface.get(x, y);
+        const glyph = /[█▓▒░]/.test(cell.char)
+          ? cell.fg === palette.amber
+            ? ciGlyph
+            : "▄"
+          : cell.char === "◆" && selected?.x === x && selected.y === y
+            ? "▣"
+            : cell.char;
+        const tone = typeof cell.fg === "string" && color ? cell.fg : "";
+        if (tone !== lastTone) {
+          if (lastTone) line += "\x1b[0m";
+          if (tone) line += "\x1b[38;2;" + rgb(tone) + "m";
+          lastTone = tone;
+        }
+        line += glyph;
       }
-      for (const a of item.attempts)
-        mark(a.commit, blue, j === job && a === focus ? "▣" : "┃");
-      if (item.reviewed) mark(j.review, purple, "●");
-      if (item.merged) mark(j.merge, green, "◆");
-      const label = wide
-        ? taskName(j) + "  " + link(j.pr) + "  "
-        : (j === job ? "› " : "  ") + "#" + j.id + "  ";
-      const end = item.merged
-        ? paint(green, wide ? "✓ MERGED" : "✓")
-        : paint(item.exception ? amber : coral, wide ? item.status : "…");
-      add(highlight(label + track.join("") + " " + end, j === job));
+      if (lastTone) line += "\x1b[0m";
+      add(line);
     }
     add(
-      ...(wide
-        ? [
-            paint(teal, "  ▄ Draft → commit") +
-              "    " +
-              paint(blue, "┃ Commit") +
-              "    " +
-              paint(amber, ciGlyph + " Docs CI") +
-              "    " +
-              paint(purple, "● Review") +
-              "    " +
-              paint(green, "◆ Merged"),
-          ]
-        : [
-            paint(teal, "▄ Draft → commit") + paint(blue, "   ┃ Commit"),
-            paint(amber, ciGlyph + " Docs CI") +
-              paint(purple, "   ● Review") +
-              paint(green, "   ◆ Merged"),
-          ]),
+      paint(teal, "▄ Draft → commit") +
+        "   " +
+        paint(amber, ciGlyph + " Docs CI"),
+      paint(blue, "◆ Commit   ") +
+        paint(purple, "◆ Review") +
+        paint(green, "   ◆ Merged"),
     );
+    if (focus) add("Selected commit " + focus.head);
   }
   function evidence() {
     add(clock(job.draft) + "   Draft opened");
