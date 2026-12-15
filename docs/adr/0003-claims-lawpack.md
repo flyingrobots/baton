@@ -25,6 +25,10 @@ Scope inconsistency to the proposition and rule in question. An observer can est
 
 Freeze the incumbent evaluation policy or a separately authorized substitute before comparing coordinators. The candidate cannot set its installation authority, criteria, obligations, evidence requirements or admission rules. Preserve the incumbent until a separate grant binds the selected program and basis. Simulation must have no live effects.
 
+## Scheduling clarification
+
+Counterpoint owns alternatives, comparison and stopping obligations. SLAPS alone chooses the next eligible evaluation. A disclosed evidence gap can motivate a new obligation. Baton checks authorization and resources before dispatch. Execution order cannot revise the authoritative comparison order. [RFC 0003](../rfcs/0003-claims-lawpack.md#scheduling-the-pursuit-of-evidence) illustrates the tie rule.
+
 ## Consequences
 
 Require sequential gates for compatibility, generation, native execution, observer judgments, independent verification and recovery. Preserve failures with the responsible project and halt dependent work. Substituting a backend or relaxing a pin invalidates the demonstration. A programmable Baton needs its own RFC after the pilot.

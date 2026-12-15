@@ -44,9 +44,19 @@ Agent or Baton program + claims operations
 
 *Figure 1. The build produces several views of one contract. Execution produces evidence for a separate verification step.*
 
-Aion informs which histories an observer can distinguish. Contextual Claims defines what follows from the evidence. Counterpoint chooses how to explore alternatives. SLAPS schedules eligible work. Axio applies acceptance policy. Baton coordinates the operation. Parley-vous can carry invocation evidence, and Bijou can present an authorized projection. These roles require no direct runtime dependency on every participant.
+Aion informs which histories an observer can distinguish. Contextual Claims defines what follows from the evidence. Counterpoint defines alternatives, the comparison objective and stopping obligations. SLAPS owns scheduling policy and chooses which eligible work to evaluate next. Axio applies acceptance policy. Baton coordinates the operation. Parley-vous can carry invocation evidence, and Bijou can present an authorized projection. These roles require no direct runtime dependency on every participant.
 
 Following HEXAGON, the claims API exposes domain operations. Echo handles admission, transitions and recovery behind a port. Clients need no access to runtime storage. The independent verifier must work with the witness and its own trust inputs while Echo is offline.
+
+## Scheduling the pursuit of evidence
+
+Keep semantic precedence, scheduling order and causal execution order separate. Counterpoint fixes the candidate domain, authoritative tie order and question. Contextual Claims evaluates the evidence. If a judgment is underdetermined, an evaluator may identify a missing observation within the observer's disclosure rights. Baton may turn that gap into a work obligation after checking authority, basis, budget and existing requests. The gap itself grants no authority.
+
+SLAPS may rank eligible work by predicted quality, cost, information gain or a likely counterexample. Baton reserves resources and dispatches. Echo admits and witnesses authorized computation. The evaluator then revisits the question. Record the dependency on the new evidence. With no eligible work or remaining budget, report the qualified conclusion. Neither a heuristic nor exhaustion establishes anything stronger.
+
+Suppose A, B and C have canonical priority in that order. SLAPS chooses C, B, A. C attains the proven lower bound of zero. That settles whether C is optimal. It leaves the canonical winner open until earlier ties are excluded or resolved. If B scores one and A scores zero, A wins. Reordering work must never change the comparison rule. A rejection may likewise settle eligibility while diagnostic obligations remain open.
+
+This loop can generate new work during review, recovery or verification. It adds no second scheduler and authorizes no scheduling integration in the generation pilot.
 
 ## Baton as an Ambyte program
 

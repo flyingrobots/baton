@@ -8,7 +8,7 @@ created: 2026-12-15T13:12:23Z
 
 # Gate 0 — Workspace compatibility reconciliation
 
-**Gate 0 remains BLOCKED pending owner acceptance.** Runtime verification passed on 2026-12-15. The [initial diagnostic](gate-0.md) remains the baseline. The separate 3/3/2-hour authorization covered test materials only. No budget transfers to the claims pilot. Gates 1–5 remain closed.
+**Gate 0 accepted on 2026-12-15 for these two workspace vectors only.** Runtime verification passed on 2026-12-15. The [initial diagnostic](gate-0.md) remains the baseline. The separate 3/3/2-hour authorization covered test materials only. No budget transfers to the claims pilot. Gates 1–5 remain closed.
 
 ## Runtime verification addendum
 
@@ -68,7 +68,7 @@ The two substituted resources changed a required field name under the same coord
 
 ### Remaining decision
 
-The candidate supplies evidence for these fixture families only. No compatibility claim extends to arbitrary lawpacks, native claims rewrites, recovery, production profiles or journal adoption. No publication or merge occurred. An owner decision is required to clear Gate 0. Gates 1–5 remain unauthorized even if Gate 0 is accepted.
+The candidate supplies evidence for these fixture families only. No compatibility claim extends to arbitrary lawpacks, native claims rewrites, recovery, production profiles or journal adoption. No publication or merge occurred. The owner accepted the five revisions in Table 1 and authorized generation only. Gates 2–5 remain closed.
 
 ## Initial offline candidate ledger
 

@@ -1,6 +1,6 @@
 ---
 title: "RFC 0003 pilot — Verify one review claim through Echo"
-summary: Request a bounded compatibility check before committing resources to a claims pilot.
+summary: Record compatibility acceptance and the bounded generation pilot.
 type: decision
 visibility: public
 status: proposed
@@ -9,7 +9,7 @@ created: 2026-12-15T13:00:00Z
 
 # RFC 0003 pilot — Verify one review claim through Echo
 
-**Gate 0 only, approved 2026-12-15.** The two-hour diagnostic stopped at the artifact check. See the [gate ledger and proposed resolution](../../experiments/counterpoint/gate-0.md). Gates 1–5 remain proposed and require separate authorization. [ADR 0003](../adr/0003-claims-lawpack.md) approves only the architecture.
+**Gate 0 accepted. Gate 1 authorized for six hours.** The [compatibility ledger](../../experiments/counterpoint/reconciliation.md) binds the two accepted workspace vectors. Freeze the generator inputs and independent behavioral oracle before generation. Detect semantic drift even with identical wire shape. Carry execution-only checks forward without running them. Return at completion or the eight-hour cumulative checkpoint. Gates 2–5 remain unauthorized.
 
 ## Scope and prerequisites
 

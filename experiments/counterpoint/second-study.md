@@ -12,6 +12,10 @@ At width five, adaptive exploration chose the same 36 winners as exhaustive rank
 
 The [protocol](second-protocol.md) was frozen at `428f7c5` before proposal generation. All three tracks finished within the first eight hours and their individual ceilings. The study used local fixtures and pinned objects only. Baton issues 11 and 14 remain open.
 
+## Owner ruling
+
+Accepted for this synthetic domain. Retain fallback as control, preference-first as the economical acceptance baseline, adaptive as a proof-based strategy and exhaustive ranking as the reference. Journal v2 supports the tested local recovery cases. Historical evidence retains its original strength. A new journal cannot grant an old claim a non-dispatch witness. General recovery and production adoption remain open. [Gate 0](reconciliation.md) supersedes the historical mismatch only for the two reconciled vectors.
+
 ## A. How much should we spend after the first pass?
 
 Table 1 compares serial execution of four policies over the same ordered prefixes. Acceptance counts all 36 tasks. Best counts only solvable prefixes. CPU and elapsed are median microseconds per batch of 36. Unit costs divide batch CPU by the corresponding successes. The final column gives the median of ten paired CPU differences, adaptive minus the row policy, in microseconds.
