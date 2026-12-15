@@ -62,4 +62,4 @@ First trace the actual admitted operation to its durable commits. If acceptance 
 
 ## Separate reconciliation
 
-The [candidate ledger](reconciliation.md) records the independently frozen expectations, local Echo fixture changes and offline build blocker. Gate 0 remains closed.
+The [candidate ledger](reconciliation.md) records the independently frozen expectations, local Echo fixture changes and successful offline runtime verification. Gate 0 remains blocked pending owner acceptance.
