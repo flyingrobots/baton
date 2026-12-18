@@ -52,6 +52,7 @@ def well_typed(k, v):
         return type(v) is bool
     if type(v) is not str or len(v) > 128:
         return False
+    v.encode("utf-8")
     return v in {
         "settlement": ("C", "none"),
         "review": ("adverse", "clear"),
@@ -87,6 +88,9 @@ def unpack(g):
     ):
         if nodes[ref]["type"] != "baton.claims@1." + typ or nodes[ref]["kind"] != kind:
             raise ValueError()
+    if type(nodes[occ]["source"]) is not str:
+        raise ValueError()
+    nodes[occ]["source"].encode("utf-8")
     if occ != "occ:" + nodes[occ]["source"]:
         raise ValueError()
     atom = nodes[leaf]
