@@ -8,7 +8,7 @@ created: 2026-12-15T17:18:53Z
 
 # Gate 1 frozen claims profile
 
-Use the public Wesley lowerer at `4a9b8a91` with default features off and Ambyte authoring at `0d43e29c`. The [Gate 0 record](../reconciliation.md) covers only the workspace vectors. Echo's separate example at `crates/warp-core/tests/fixtures/edict-effect-mutations/source/WriteGraph.edict` demonstrates source imports by manifest digest and qualified effect. It establishes the association mechanism only. No claims execution or package admission is authorized.
+Historical Gate 1 frozen inputs used the public Wesley lowerer at `4a9b8a91` with default features off and Ambyte authoring at `0d43e29c` (which predates the `amblicit-syntax` -> `ambyte-syntax` crate rename; current reproduction uses a post-rename Ambyte checkout providing `crates/ambyte-syntax` as noted in [README.md](README.md#reproduction)). The [Gate 0 record](../reconciliation.md) covers only the workspace vectors. Echo's separate example at `crates/warp-core/tests/fixtures/edict-effect-mutations/source/WriteGraph.edict` demonstrates source imports by manifest digest and qualified effect. It establishes the association mechanism only. No claims execution or package admission is authorized.
 
 The [SDL](claims.graphql) defines this closed profile. Every field and list item is required. ID, Revision and SourceRef are distinct nonempty ASCII identifiers of up to 64 letters, digits, underscores or hyphens. Each ordered adjacency has at most 16 entries. Object references project as IDs. Preserve edge direction and order through separate typed edges with ordinals on lists. Lawpack declarations bind operations to capabilities through explicit footprint obligations. No target adapter, executable body or real authority is included.
 

@@ -39,6 +39,7 @@ test("Ambyte rejects invalid input before commit", async () => {
     "at(4294967296,C=1)",
     "X=4294967296",
     'X="' + "z".repeat(129) + '"',
+    'X="\\ud800"',
   ]) {
     await expect(parseClaim(graph, "bad", source)).rejects.toThrow();
   }

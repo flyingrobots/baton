@@ -19,7 +19,9 @@ function scalar(type: string, v: Scalar): void {
   const max = /^String<max=(\d+),canonical=raw-utf8>$/.exec(type);
   check(
     max
-      ? typeof v === "string" && Array.from(v).length <= Number(max[1])
+      ? typeof v === "string" &&
+          v.isWellFormed() &&
+          Array.from(v).length <= Number(max[1])
       : type === "Bool"
         ? typeof v === "boolean"
         : type === "U32" &&

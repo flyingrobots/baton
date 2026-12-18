@@ -24,7 +24,7 @@ class Controls(unittest.TestCase):
 
         from producer import encode
 
-        original = json.loads(Path("audit.json").read_bytes())["example"]
+        original = json.loads(Path(__file__).with_name("audit.json").read_bytes())["example"]
         for change in ("atom", "edge", "order", "shared"):
             data = json.loads(json.dumps(original))
             wire, trust = data

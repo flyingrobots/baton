@@ -60,7 +60,7 @@ The application owns this correction. A subsequent generation decision can permi
 
 ## Reproduction
 
-Use sibling checkouts of Baton, Wesley and Ambyte at the recorded revisions. From this directory with Cargo 1.100.1 and Node 26.13.1, the first command reproduces the expected failed build. The other commands check the diagnostic and controls.
+Table 1 records the historical frozen input identities used during Gate 1 (Ambyte `0d43e29c` predates the `amblicit-syntax` -> `ambyte-syntax` rename, and Baton `5821c7b6` predates `generation/main.rs`). To reproduce this probe on the current renamed crates, use sibling checkouts of this Baton branch, Wesley at `4a9b8a91`, a post-rename Ambyte checkout providing `crates/ambyte-syntax`, and the Echo fixture checkout required by [prerequisites/README.md](prerequisites/README.md) (`echo-claims-0003`, read by `tests/declarations.rs`). From this directory with Cargo 1.100.1 and Node 26.13.1, the first command reproduces the expected failed build. The other commands check the diagnostic and controls.
 
 ```sh
 export CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0
