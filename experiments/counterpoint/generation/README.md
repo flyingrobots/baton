@@ -12,7 +12,7 @@ created: 2026-12-15T17:21:55Z
 
 ## Prerequisites and observations
 
-The approved [pilot](../../../docs/rfcs/0003-pilot.md) permits an application-owned generator through existing interfaces. Wesley documents external generators and exposes `wesley_core::lower_schema_sdl`. Ambyte exposes `amblicit_syntax::author_lawpack`. Echo's mutation example shows how reviewed source names a digest-pinned lawpack and calls its exported operations. These interfaces exist. The preflight missed a constraint on combining them.
+The approved [pilot](../../../docs/rfcs/0003-pilot.md) permits an application-owned generator through existing interfaces. Wesley documents external generators and exposes `wesley_core::lower_schema_sdl`. Ambyte exposes `ambyte_syntax::author_lawpack`. Echo's mutation example shows how reviewed source names a digest-pinned lawpack and calls its exported operations. These interfaces exist. The preflight missed a constraint on combining them.
 
 | Input | Revision |
 | --- | --- |
@@ -40,7 +40,7 @@ The [probe](main.rs) lowered the [SDL](claims.graphql) to Wesley IR 1.0.0 and pr
 
 ## Minimal discrepancy
 
-The effect coordinates `claims@1.assertReview` and `claims@1.attachReceipt` have execution class `runtime`. The target adapter list is empty. Ambyte's `crates/amblicit-syntax/src/lawpack.rs` lines 350–360 reject even one such effect. The outer diagnostic was `InvalidLawpack`. The exact cause follows.
+The effect coordinates `claims@1.assertReview` and `claims@1.attachReceipt` have execution class `runtime`. The target adapter list is empty. Ambyte's `crates/ambyte-syntax/src/lawpack.rs` lines 350–360 reject even one such effect. The outer diagnostic was `InvalidLawpack`. The exact cause follows.
 
 ```text
 RuntimeEffectWithoutTargetAdapter

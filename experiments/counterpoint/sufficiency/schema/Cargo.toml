@@ -6,7 +6,7 @@ rust-version = "1.100.1"
 publish = false
 
 [dependencies]
-amblicit-syntax = { path = "../../../../../ambyte/crates/amblicit-syntax" }
+ambyte-syntax = { path = "../../../../../ambyte/crates/ambyte-syntax" }
 serde_json = "1"
 
 [profile.dev]

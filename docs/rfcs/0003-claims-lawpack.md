@@ -78,7 +78,7 @@ An operation can therefore test a proposed change to its own coordinator while t
 
 ## Current boundary
 
-The [Study 3 declarations](../../experiments/counterpoint/sufficiency/schema/claims.amblicit) describe syntax nodes and edges. The [parser](../../experiments/counterpoint/sufficiency/claim.ts) demonstrates a bounded language using Git Warp. Its measurements cannot establish Echo execution, durability or performance.
+The [Study 3 declarations](../../experiments/counterpoint/sufficiency/schema/claims.ambyte) describe syntax nodes and edges. The [parser](../../experiments/counterpoint/sufficiency/claim.ts) demonstrates a bounded language using Git Warp. Its measurements cannot establish Echo execution, durability or performance.
 
 Git Warp serves disconnected peers reconciling independent histories. This proposal targets simulation, with Echo responsible for admitted computation and write-ahead logging. The pilot must exercise that path. A direct store mutation or an alternative backend cannot satisfy the execution criterion.
 

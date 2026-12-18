@@ -1,6 +1,6 @@
 //! Offline Wesley external target for the frozen review example.
 #![forbid(unsafe_code)]
-use amblicit_syntax::{LawpackAuthoringDefinition, author_lawpack};
+use ambyte_syntax::{LawpackAuthoringDefinition, author_lawpack};
 use serde_json::{Value as V, json};
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, fs, path::Path};
@@ -168,7 +168,7 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use amblicit_syntax::{LawpackAuthoringFailureCause, LawpackValidationFailureKind};
+    use ambyte_syntax::{LawpackAuthoringFailureCause, LawpackValidationFailureKind};
     use std::process::Command;
 
     const SDL: &str = include_str!("claims.graphql");

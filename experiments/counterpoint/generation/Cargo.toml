@@ -11,7 +11,7 @@ path = "main.rs"
 
 [dependencies]
 wesley-core = { path = "../../../../wesley/crates/wesley-core", default-features = false }
-amblicit-syntax = { path = "../../../../ambyte/crates/amblicit-syntax" }
+ambyte-syntax = { path = "../../../../ambyte/crates/ambyte-syntax" }
 serde = {version="1", features=["derive"]}
 serde_json = "1"
 sha2 = "0.10"

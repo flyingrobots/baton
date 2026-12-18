@@ -1,6 +1,6 @@
 //! Check retained declarations in memory. No provider or graph execution.
 #![forbid(unsafe_code)]
-use amblicit_syntax::{LawpackArtifactKind, LawpackAuthoringDefinition, author_lawpack};
+use ambyte_syntax::{LawpackArtifactKind, LawpackAuthoringDefinition, author_lawpack};
 use serde_json::Value;
 use std::fs;
 use std::path::Path;

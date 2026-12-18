@@ -1,10 +1,10 @@
 //! Compile the local Ambyte declarations. Reject unsupported Core shapes.
 #![forbid(unsafe_code)]
-use amblicit_syntax::{CompilerContext, CoreType, compile_to_core, parse_module};
+use ambyte_syntax::{CompilerContext, CoreType, compile_to_core, parse_module};
 use serde_json::{Map, Value, json};
 
 fn main() -> Result<(), String> {
-    let ast = parse_module(include_str!("../claims.amblicit")).map_err(|e| format!("{e:?}"))?;
+    let ast = parse_module(include_str!("../claims.ambyte")).map_err(|e| format!("{e:?}"))?;
     let core = compile_to_core(&ast, &CompilerContext::new()).map_err(|e| format!("{e:?}"))?;
     let mut types = Map::new();
     for (name, ty) in core.types {

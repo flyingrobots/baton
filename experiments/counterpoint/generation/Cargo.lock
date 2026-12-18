@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "amblicit-syntax"
+name = "ambyte-syntax"
 version = "0.11.0-alpha.1"
 dependencies = [
  "bunny-num",
@@ -63,7 +63,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 name = "claims-generation-probe"
 version = "0.1.0"
 dependencies = [
- "amblicit-syntax",
+ "ambyte-syntax",
  "serde",
  "serde_json",
  "sha2 0.10.9",
