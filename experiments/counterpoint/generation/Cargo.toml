@@ -1,0 +1,17 @@
+[package]
+name = "claims-generation-probe"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+publish = false
+
+[[bin]]
+name = "claims-generation-probe"
+path = "main.rs"
+
+[dependencies]
+wesley-core = { path = "../../../../wesley/crates/wesley-core", default-features = false }
+ambyte-syntax = { path = "../../../../ambyte/crates/ambyte-syntax" }
+serde = {version="1", features=["derive"]}
+serde_json = "1"
+sha2 = "0.10"

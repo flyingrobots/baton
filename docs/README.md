@@ -69,3 +69,13 @@ extracted from conversation can guide inspection. It cannot grant authority.
 
 The prototype is read-only. Passing the walkthrough does not establish
 autonomous delivery or recovery.
+
+## Offline experiments
+
+[Counterpoint, RFC 0001](rfcs/0001-counterpoint.md) asks whether an agent can evaluate several proposals from one starting point while retaining a separate decision about which change to apply. [ADR 0001](adr/0001-counterpoint-study.md) authorizes the study and defers journal selection.
+
+[Counterpoint Study 3, RFC 0002](rfcs/0002-evidence-sufficiency.md) tests when an observer has enough evidence to stop exploring or verify a decision. [ADR 0002](adr/0002-evidence-sufficiency.md) records the owner’s approval and three amendments.
+
+[The claims lawpack design, RFC 0003](rfcs/0003-claims-lawpack.md) describes how Wesley, Ambyte and Echo could support programmable orchestration and independently verifiable claims.
+
+[ADR 0003](adr/0003-claims-lawpack.md) approves the design only. The [offline pilot](rfcs/0003-pilot.md) cleared [Gate 0](../experiments/counterpoint/reconciliation.md) for two vectors and authorized generation only. [Gate 1](../experiments/counterpoint/generation/README.md) stopped at lawpack authoring.

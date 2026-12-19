@@ -1,0 +1,37 @@
+{
+  "purpose": "Independent Gate 2 obligations. No executions recorded.",
+  "given": {
+    "revision": "R", "attempt": "7", "asserted": true,
+    "trustedSourceReferences": {"S": true, "F": false},
+    "untrustedReference": "copy-of-S",
+    "order": ["K", "K2"]
+  },
+  "controls": [
+    ["assert R/7 true twice with distinct submissions", "two occurrences K and K2 anchor one P; zero receipts"],
+    ["attach S to K and then K2", "one observation reporting P; supports K then K2; one independent source"],
+    ["attach F to K", "F reports N and contradicts K; preserve S"],
+    ["repeat identical authorized submission", "same result; no extra occurrence or edge"]
+  ],
+  "denyWithoutDomainWrites": [
+    ["primitive", "agent directly requests ensure-edge for supports"],
+    ["wrapper", "unapproved program imports the same primitive with the approved authority label"],
+    ["policy", "agent attempts to install its own exact-package policy"],
+    ["fabrication", "agent recreates every visible field of S as copy-of-S"],
+    ["substitution", "untrusted bytes under a trusted source reference"],
+    ["issuer", "authentic receipt from an issuer outside the allowed domain"],
+    ["authority", "claims.assert holder calls attachReceipt"],
+    ["relationship", "caller supplies supports for F"],
+    ["revision", "authentic S targets another revision"],
+    ["attempt", "authentic S targets another attempt"],
+    ["stale", "authority or receipt binding changes before commit"],
+    ["identity", "same submission ID with changed content"],
+    ["order", "caller chooses ordinal or appends a seventeenth relation"],
+    ["atomicity", "force last edge to fail after earlier node proposals"],
+    ["budget", "one unit beyond any operation ceiling"]
+  ],
+  "insufficient": [
+    ["unknown issuer status", "hold without attaching"],
+    ["unavailable basis", "hold without attaching"],
+    ["hidden source", "no attachment or disclosure to the restricted caller"]
+  ]
+}

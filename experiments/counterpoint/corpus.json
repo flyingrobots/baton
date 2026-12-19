@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "source": "Illustrative recorded proposals, authored for this study. No model capture.",
+  "task": {"id":"guide","path":"guide.md","ready":["guide"],"base":"[Install](#setup)\n\n## Installation\n","maxAttempts":5},
+  "edits": {
+    "A":"[Install](#installation)\n\n## Installation\n",
+    "B":"[Install](#setup)\n\n## Setup\n",
+    "C":"[Setup guide](#installation)\n\n## Installation\n",
+    "D":"[Details](#installation)\n\n## Installation\n",
+    "E":"[Install the package](#installation)\n\n## Installation\n",
+    "F":"[Install](#obsolete)\n\n## Installation\n",
+    "G":"[Install](#setup)\n\n## Installation\n",
+    "H":"[Begin](#setup)\n\n## Installation\n",
+    "I":"[Setup](#setup)\n\n## Installation\n",
+    "J":"[Install](#SETUP)\n\n## Installation\n",
+    "K":"[Installation](#setup)\n\n## Installation\n"
+  },
+  "cases": [
+    {"id":"optimal","order":"ACDEB"},
+    {"id":"fail-first","order":"BFCEA"},
+    {"id":"inferior","order":"CEADB"},
+    {"id":"reject","order":"BFGHI"},
+    {"id":"deduplicate","order":"AAAAA"},
+    {"id":"correlated","order":"GHIKJ"},
+    {"id":"cheapest-invalid","order":"GADCE"},
+    {"id":"override","order":"ADEBC","prefer":"C"},
+    {"id":"drift","order":"ACDEB","drift":true},
+    {"id":"lost-settlement","order":"CADEB","crash":true}
+  ],
+  "oracle": {
+    "valid":"ACDE",
+    "acceptanceCountsByWidth":{
+      "single":[4,4,4],
+      "fallback":[4,6,6],
+      "counterpoint":[4,6,7]
+    }
+  }
+}

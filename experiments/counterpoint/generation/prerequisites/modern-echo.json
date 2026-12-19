@@ -1,0 +1,307 @@
+{
+  "echo": "139823a1baf0e9f4604cc4c4dcc1466fc1a98bef",
+  "ambyte": "d5f0243864837a69e7ceadd79ad6a1de9e418aec",
+  "provider": {
+    "coordinate": "echo.edict-provider@1",
+    "digest": "sha256:42ae7448f9c0f30ab84cbf3e1c2a18858ea4ee306d5ba17b2efe586affe7f514"
+  },
+  "providerTree": "99711470ca97de2e27e94a13ccf0d0f2f54ca1e7",
+  "packageIdentity": "7135fb62ae564c06135d5fb39eef917b2737ad1a18a6401a4a3f487e31eb7a5e",
+  "publication": {
+    "authoredPinMatches": true,
+    "compilerSha256": "3f3b26b83d826b6314d9caa537ad735526e8dfe604503973a283dc8a9d9aaa15",
+    "echo-dpo-1": {
+      "diagnostics": [
+        {
+          "command": "build",
+          "input": {
+            "kind": "stdin"
+          },
+          "kind": "ProviderLowererRefused",
+          "message": "provider lowerer refused application semantics: ProviderRefusal { kind: UnsupportedSemantics, subject: Some(\"edict-effect-program\"), diagnostics: [ProviderDiagnostic { code: \"echo.provider.unsupported-semantics\", severity: Error, message: \"unsupported semantics: the compiled effect program is outside the checked profile\", repair: None }, ProviderDiagnostic { code: \"echo.provider.unsupported-semantics.effect-program.relation.target-profile\", severity: Error, message: \"refused at /lowering_artifacts/target_profile_artifact\", repair: None }] }",
+          "schema": "edict.cli.diagnostic/v1",
+          "severity": "error",
+          "stage": "cli",
+          "type": "diagnostic"
+        }
+      ],
+      "exitCode": 2
+    },
+    "lawpackDigest": "sha256:98417bc4f4eda367388448185df583eaf9c780d149bf8b0168b5bd8eb345177a",
+    "link-keys-executable-operation-package.hex": "4e0d2cc6ced06627c5b6f6c16ed61434cc9c5875d92b775d51db4c899cdddb1d",
+    "link-keys-verification-report.hex": "0aa7974f55513936cf9fc163987b5edbe5ae0ec11fedd03ee96beb9b455bb98a",
+    "providerManifestSha256": "bfb1966ce9a5765398389a4a38e32ee6431bada137ef631fe20dc426e28dc470",
+    "schema": "echo.effect-step-publication/v1",
+    "sourceSha256": "fa8b8036e3c24285e90587bef2f84bef06118c91fd18f642ee7063c7956c6d47",
+    "substituted-echo-dpo-2": {
+      "diagnostics": [
+        {
+          "command": "build",
+          "input": {
+            "kind": "stdin"
+          },
+          "kind": "ProviderLowererRefused",
+          "message": "provider lowerer refused application semantics: ProviderRefusal { kind: UnsupportedTargetProfile, subject: Some(\"echo.dpo@2\"), diagnostics: [ProviderDiagnostic { code: \"echo.provider.unsupported-target-profile\", severity: Error, message: \"the lowerer accepts only the exact checked Echo target profiles echo.dpo@1 and echo.dpo@2\", repair: None }] }",
+          "schema": "edict.cli.diagnostic/v1",
+          "severity": "error",
+          "stage": "cli",
+          "type": "diagnostic"
+        }
+      ],
+      "exitCode": 2
+    }
+  },
+  "sha256": {
+    "ambyte/Cargo.lock": "b0bb404ad5972a68e53f13058abb81210d0eb39d74a7fc68a40b1e968fdff0df",
+    "echo/Cargo.lock": "3d9c886a80da64fb405c54a65bfed6d241aa3d00c1b79203bf12ff4f357f2193",
+    "echo/tests/public-effect-host-consumer/Cargo.lock": "4a2c5ee36409c3817edc2fbacd46fa722dc9f2f81773e93766409baa1d191d13"
+  },
+  "decodedSha256": {
+    "link-keys-adapter.hex": "64f83de43215a9c182e96a1cc5d786ac157edf1abe5ba108b0e5888ed4f13d71",
+    "link-keys-configuration.hex": "59ac30daa9f599d7840b1791d1b215e3fc151908e85d22895b91c7221c730728",
+    "link-keys-executable-operation-package.hex": "4e0d2cc6ced06627c5b6f6c16ed61434cc9c5875d92b775d51db4c899cdddb1d",
+    "link-keys-lawpack.hex": "3d46d041afa76a6e378c060f21ff040370a87fe08765e4f5cf9fe112e991c591",
+    "link-keys-verification-report.hex": "0aa7974f55513936cf9fc163987b5edbe5ae0ec11fedd03ee96beb9b455bb98a"
+  },
+  "runs": [
+    {
+      "cwd": "ambyte",
+      "argv": [
+        "cargo",
+        "build",
+        "--frozen",
+        "-p",
+        "amblicit-cli",
+        "--bin",
+        "amblicit"
+      ],
+      "sampledPeakRssBytes": 1307459584,
+      "finalScratchBytes": 975708160,
+      "ms": 85531,
+      "code": 0,
+      "tests": []
+    },
+    {
+      "cwd": "echo",
+      "argv": [
+        "cargo",
+        "run",
+        "--frozen",
+        "-p",
+        "xtask",
+        "--example",
+        "effect_step_publication",
+        "--",
+        "--name",
+        "link-keys",
+        "--compiler",
+        "$D/amblicit",
+        "--provider",
+        "$D/echo/schemas/edict-provider/package/v1",
+        "--fixtures",
+        "$D/echo/crates/warp-core/tests/fixtures/edict-effect-link-keys",
+        "--work-root",
+        "$D/fresh",
+        "--check"
+      ],
+      "sampledPeakRssBytes": 1349091328,
+      "finalScratchBytes": 538587136,
+      "ms": 107346,
+      "code": 0,
+      "tests": []
+    },
+    {
+      "cwd": "echo/tests/public-effect-host-consumer",
+      "argv": [
+        "cargo",
+        "test",
+        "--frozen",
+        "--test",
+        "link_package",
+        "--",
+        "--test-threads=1"
+      ],
+      "sampledPeakRssBytes": 1246724096,
+      "finalScratchBytes": 693678080,
+      "ms": 16116,
+      "code": 0,
+      "tests": [
+        "test a_fresh_consumer_host_recovers_the_committed_link_from_its_wal ... ok",
+        "test a_link_action_is_refused_for_its_missing_profile_metadata ... ok",
+        "test a_trusted_runtime_consumer_cannot_admit_another_package_under_the_link_policy ... ok",
+        "test a_trusted_runtime_consumer_cannot_derive_work_evaluated_by_another_host ... ok",
+        "test a_trusted_runtime_consumer_commits_the_compiler_built_link ... ok",
+        "test a_trusted_runtime_consumer_runs_the_admitted_link_package_to_a_derived_proposal ... ok",
+        "test an_undeclared_link_dependency_is_refused ... ok",
+        "test link_declared_keys_cover_the_derived_footprint ... ok"
+      ]
+    },
+    {
+      "cwd": "echo",
+      "argv": [
+        "cargo",
+        "test",
+        "--frozen",
+        "-p",
+        "warp-core",
+        "--features",
+        "trusted_runtime",
+        "--lib",
+        "--",
+        "--test-threads=1",
+        "effect_tick_tests::",
+        "effect_admission_tests::",
+        "edict_effects::keys::tests::"
+      ],
+      "sampledPeakRssBytes": 1780187136,
+      "finalScratchBytes": 463867904,
+      "ms": 53845,
+      "code": 0,
+      "tests": [
+        "test echo_operation::effect_admission_tests::a_bound_above_the_budget_or_another_tariff_is_refused ... ok",
+        "test echo_operation::effect_admission_tests::a_budget_without_a_profile_is_refused ... ok",
+        "test echo_operation::effect_admission_tests::a_fixed_invocation_carrying_a_semantic_budget_is_refused ... ok",
+        "test echo_operation::effect_admission_tests::a_malformed_retained_effect_maximum_is_refused ... ok",
+        "test echo_operation::effect_admission_tests::a_policy_without_an_effect_maximum_keeps_its_identity ... ok",
+        "test echo_operation::effect_admission_tests::a_profiled_effect_executes_in_a_tick_only_under_an_effect_host_policy ... ok",
+        "test echo_operation::effect_admission_tests::a_profiled_invocation_within_its_budget_is_admitted ... ok",
+        "test echo_operation::effect_admission_tests::a_profiled_invocation_without_a_budget_is_refused ... ok",
+        "test echo_operation::effect_admission_tests::an_effect_invocation_round_trips_with_and_without_its_budget ... ok",
+        "test echo_operation::effect_admission_tests::an_effect_settles_under_the_synthetic_scope_of_its_invocation ... ok",
+        "test echo_operation::effect_admission_tests::keys_that_cannot_be_selected_from_the_input_are_refused_before_evaluation ... ok",
+        "test edict_effects::keys::tests::a_missing_or_short_input_component_is_refused ... ok",
+        "test edict_effects::keys::tests::a_read_or_write_outside_the_declared_keys_is_refused ... ok",
+        "test edict_effects::keys::tests::an_attachment_sub_must_be_a_plane ... ok",
+        "test edict_effects::keys::tests::disjoint_declared_keys_imply_independent_footprints ... ok",
+        "test edict_effects::keys::tests::duplicate_templates_are_refused_and_duplicate_keys_merge_to_the_stronger_mode ... ok",
+        "test edict_effects::keys::tests::exact_keys_of_a_footprint_cover_it_and_keep_the_strongest_mode ... ok",
+        "test edict_effects::keys::tests::link_invocations_with_disjoint_ranges_do_not_interfere ... ok",
+        "test edict_effects::keys::tests::link_keys_are_selected_from_the_input_alone ... ok",
+        "test edict_effects::keys::tests::link_keys_give_the_tick_its_aperture_and_range_types ... ok",
+        "test edict_effects::keys::tests::malformed_declarations_are_refused ... ok",
+        "test edict_effects::keys::tests::the_identity_binds_the_exact_declaration_bytes ... ok",
+        "test trusted_runtime_host::effect_tick_tests::a_carriage_on_the_core_intent_is_refused_at_preparation ... ok",
+        "test trusted_runtime_host::effect_tick_tests::a_carried_bound_that_differs_from_the_recomputed_one_is_refused ... ok",
+        "test trusted_runtime_host::effect_tick_tests::a_committed_effect_records_its_tariff_charge ... ok",
+        "test trusted_runtime_host::effect_tick_tests::a_deferred_effect_on_an_old_parent_is_refused_stale ... ok",
+        "test trusted_runtime_host::effect_tick_tests::a_faulted_effect_is_violated_and_nothing_commits ... ok",
+        "test trusted_runtime_host::effect_tick_tests::a_host_allocation_failure_leaves_the_effect_undecided ... ok",
+        "test trusted_runtime_host::effect_tick_tests::a_mismatch_is_reported_before_the_policy_maximum ... ok",
+        "test trusted_runtime_host::effect_tick_tests::a_policy_without_an_effect_maximum_installs_as_before ... ok",
+        "test trusted_runtime_host::effect_tick_tests::a_staged_then_failed_effect_is_terminal_and_publishes_nothing ... ok",
+        "test trusted_runtime_host::effect_tick_tests::an_admitted_effect_commits_in_one_tick ... ok",
+        "test trusted_runtime_host::effect_tick_tests::an_effect_bound_above_the_policy_maximum_is_refused_at_installation ... ok",
+        "test trusted_runtime_host::effect_tick_tests::an_effect_whose_package_left_after_admission_is_package_changed ... ok",
+        "test trusted_runtime_host::effect_tick_tests::an_overflowed_tariff_charge_refuses_the_effect_as_over_budget ... ok",
+        "test trusted_runtime_host::effect_tick_tests::compiler_link::the_compiler_built_link_carries_its_own_profile ... ok",
+        "test trusted_runtime_host::effect_tick_tests::compiler_link::the_compiler_built_link_commits_and_recovers ... ok",
+        "test trusted_runtime_host::effect_tick_tests::coordinator_error_restores_host_admission_state ... ok",
+        "test trusted_runtime_host::effect_tick_tests::effect_batch_decisions_are_independent_of_submission_order ... ok",
+        "test trusted_runtime_host::effect_tick_tests::recovery_of_a_retained_installation_preserves_the_effect_maximum ... ok",
+        "test trusted_runtime_host::effect_tick_tests::require_payload::a_failing_require_charges_its_payload_at_its_price_on_shared_reads ... ok",
+        "test trusted_runtime_host::effect_tick_tests::require_payload::a_failing_require_charges_its_payload_at_its_price_when_copying ... ok",
+        "test trusted_runtime_host::effect_tick_tests::tag10_refusals::a_missing_effect_host_policy_refusal_is_written_and_terminal ... ok",
+        "test trusted_runtime_host::effect_tick_tests::tag10_refusals::a_missing_effect_profile_refusal_is_written_and_terminal ... ok",
+        "test trusted_runtime_host::effect_tick_tests::tag10_refusals::an_unavailable_effect_keys_refusal_is_written_and_terminal ... ok",
+        "test trusted_runtime_host::effect_tick_tests::tag10_refusals::recovery_re_evaluates_the_effect_codes ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::a_committed_effect_recovers_in_a_fresh_host ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::a_committed_effect_retains_its_observation ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::a_committed_effect_with_forged_admission_evidence_is_refused ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::a_corrupted_effect_record_is_refused_by_recovery ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::a_failed_effects_observation_survives_recovery ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::a_refusal_rewritten_to_package_changed_is_refused ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::a_refused_stale_effect_recovers_terminal ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::a_torn_effect_record_tail_recovers_the_accepted_action ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::a_violated_effect_recovers_in_a_fresh_host ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::an_abort_violator_rewritten_to_package_changed_is_refused ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::an_abort_violator_with_forged_admission_evidence_is_refused ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::an_accepted_effect_commits_once_after_a_restart ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::an_installation_saved_with_an_effect_maximum_recovers ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::an_on_disk_forged_effect_record_is_refused ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::an_outside_keys_refusal_recovers_in_a_fresh_host ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery::an_over_budget_refusal_recovers_in_a_fresh_host ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::a_fixed_action_blocked_by_an_effect_recovers ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::a_key_deferred_effect_in_an_abort_recovers ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::a_stale_effect_in_an_abort_keeps_its_exact_charge ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::a_stale_effect_rewritten_as_evaluated_in_a_no_commit_attempt_is_refused ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::a_violated_effect_rewritten_as_pending_is_refused ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::an_effect_refusal_in_a_no_commit_attempt_recovers ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::an_effect_unit_aborted_by_a_fixed_violator_recovers ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::an_undeferred_effect_rewritten_as_a_key_deferral_is_refused ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::replacement_after_admission_keeps_the_admitted_grant ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::unit::a_bounded_read_key_deferral_is_refused_for_v20 ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::unit::a_deferred_effect_rewritten_as_a_pending_peer_is_refused ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::unit::a_deferred_effect_rewritten_as_evaluated_is_refused ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::unit::a_fixed_obstruction_rewritten_as_a_key_deferral_is_refused ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::unit::a_stale_refusal_naming_an_unknown_worldline_recovers ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::unit::a_stale_refusal_with_a_bad_claimed_origin_recovers ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::unit::an_attempt_before_its_package_installation_is_refused ... ok",
+        "test trusted_runtime_host::effect_tick_tests::wal_recovery_mixed::unit::an_effect_rewritten_as_void_is_refused ... ok"
+      ]
+    },
+    {
+      "cwd": "echo",
+      "argv": [
+        "cargo",
+        "test",
+        "--frozen",
+        "-p",
+        "warp-core",
+        "--features",
+        "native_rule_bootstrap,trusted_runtime",
+        "--test",
+        "executable_operation_pipeline_tests",
+        "--",
+        "--test-threads=1",
+        "current_invocation_admits_effect_grants",
+        "recorded_effect_frame_retains_absence",
+        "typed_effect_node_reads",
+        "typed_effect_atom_absence",
+        "typed_read_image_",
+        "a_typed_range_read_image",
+        "a_witnessed_empty_bucket"
+      ],
+      "sampledPeakRssBytes": 356417536,
+      "finalScratchBytes": 492650496,
+      "ms": 1752,
+      "code": 0,
+      "tests": [
+        "test a_typed_range_read_image_records_its_whole_source_bucket ... ok",
+        "test a_witnessed_empty_bucket_is_refused_at_a_basis_without_its_source ... ok",
+        "test current_invocation_admits_effect_grants_without_an_invented_anchor ... ok",
+        "test recorded_effect_frame_retains_absence_and_stops_after_an_authored_obstruction ... ok",
+        "test typed_effect_atom_absence_uses_named_type_and_present_mismatch_uses_actual_type ... ok",
+        "test typed_effect_node_reads_authorize_actual_types_and_keep_named_absence_distinct ... ok",
+        "test typed_read_image_does_not_turn_a_reserved_unresolved_atom_into_an_observation ... ok",
+        "test typed_read_image_keeps_exact_node_bytes_digest_and_runtime_parent ... ok",
+        "test typed_read_image_packs_actual_matching_edges_and_distinguishes_absent_sources ... ok",
+        "test typed_read_image_retains_distinct_named_absence_and_refuses_legacy_export ... ok",
+        "test typed_read_image_witnesses_atom_and_portal_subjects ... ok"
+      ]
+    },
+    {
+      "cwd": "ambyte",
+      "argv": [
+        "cargo",
+        "test",
+        "--frozen",
+        "-p",
+        "amblicit-syntax",
+        "--test",
+        "effect_bound_emission",
+        "--",
+        "--test-threads=1"
+      ],
+      "sampledPeakRssBytes": 804454400,
+      "finalScratchBytes": 263798784,
+      "ms": 13552,
+      "code": 0,
+      "tests": [
+        "test a_key_over_a_graph_derived_value_is_refused ... ok",
+        "test an_intent_without_key_templates_carries_neither_field ... ok",
+        "test link_carries_its_bound_and_echo_s_declaration ... ok",
+        "test templates_on_only_some_effects_are_refused ... ok"
+      ]
+    }
+  ]
+}
