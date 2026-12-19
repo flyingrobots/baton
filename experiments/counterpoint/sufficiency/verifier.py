@@ -107,9 +107,15 @@ def unpack(g):
     return nodes[root]["tick"], atom["predicate"], atom["value"]
 
 
-def verify(raw, trust):
+def verify(raw, trust, expected_context=None, expected_authority=None):
     invalid = ("invalid", None)
     try:
+        if not isinstance(trust, dict):
+            return invalid
+        if expected_authority is not None and trust.get("authority") != expected_authority:
+            return invalid
+        if expected_context is not None and trust.get("context") != expected_context:
+            return invalid
         if trust["access"] != "allow":
             return "denied", None
         if hashlib.sha256(raw).hexdigest() != trust["digest"]:
@@ -118,6 +124,7 @@ def verify(raw, trust):
         q, who, scope, tick, basis, law, n = context
         if (
             context != trust["context"]
+            or (expected_context is not None and context != expected_context)
             or basis != "pilot/1"
             or type(tick) is not int
             or not 1 <= tick <= 4
