@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { renderLive } from "../src/live/render";
+import { localZone } from "../src/live/zone";
 import { fixture, fold } from "./live-fixtures";
 
 const AT = 1797909541000;
@@ -157,4 +158,70 @@ test("a long inbox leaves room for at least one agent row", () => {
   const lines = screen.split("\n");
   expect(lines.some((l) => l.startsWith(" demo "))).toBe(true);
   expect(lines.some((l) => l.startsWith(" w2 "))).toBe(true);
+});
+
+const KOLKATA = localZone(() => "Asia/Kolkata");
+const strip = (screen: string) =>
+  screen.replace(/\d\d:\d\d:\d\dZ?/g, "T").replace(/ · TZ [^\n]*/, "");
+
+test("the header shows the time zone mode, UTC by default", () => {
+  expect(show().split("\n")[1]).toContain("TZ UTC");
+  const local = renderLive(swarm(), {
+    now: AT + 3_000,
+    width: 110,
+    height: 40,
+    color: false,
+    selected: 0,
+    zone: KOLKATA,
+  });
+  expect(local.split("\n")[1]).toContain("TZ local (GMT+5:30)");
+});
+
+test("local mode shows every clock in the injected zone", () => {
+  const options = {
+    now: 1797909900000,
+    width: 160,
+    height: 48,
+    color: false,
+    selected: 1,
+  };
+  const utc = renderLive(swarm(), options);
+  const local = renderLive(swarm(), { ...options, zone: KOLKATA });
+  // The deferred item's until time: 2026-12-22T03:33:20Z.
+  expect(utc).toContain("deferred until 03:33:20Z");
+  expect(local).toContain("deferred until 09:03:20 ");
+  // The header's newest event and the event tail lose the Z suffix.
+  expect(utc).toMatch(/newest event .*\(\d\d:\d\d:\d\dZ\)/);
+  expect(local).toMatch(/newest event .*\(\d\d:\d\d:\d\d\)/);
+  const events = (s: string) =>
+    s.split("\n").slice(s.split("\n").findIndex((l) => l.startsWith("EVENTS")) + 1);
+  expect(events(utc).every((l) => /^ \d\d:\d\d:\d\dZ /.test(l) || !/^ \d/.test(l))).toBe(true);
+  expect(events(local).some((l) => /^ \d\d:\d\d:\d\d /.test(l))).toBe(true);
+  expect(events(local).some((l) => /^ \d\d:\d\d:\d\dZ /.test(l))).toBe(false);
+});
+
+test("the zone changes clocks only; ages still come from the clock", () => {
+  const options = {
+    now: 1797909900000,
+    width: 160,
+    height: 48,
+    color: false,
+    selected: 0,
+  };
+  const utc = renderLive(swarm(), options);
+  const local = renderLive(swarm(), { ...options, zone: KOLKATA });
+  expect(local).not.toBe(utc);
+  expect(strip(local)).toBe(strip(utc));
+});
+
+test("the key line names the time zone toggle", () => {
+  const screen = renderLive(swarm(), {
+    now: AT + 3_000,
+    width: 110,
+    height: 40,
+    color: false,
+    selected: 0,
+    keys: true,
+  });
+  expect(screen.split("\n").at(-1)).toContain("z UTC/local");
 });
