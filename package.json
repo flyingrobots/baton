@@ -5,6 +5,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "preview": "bun src/main.ts",
+    "live": "bun src/live/main.ts",
     "check": "tsc --noEmit"
   },
   "dependencies": {
