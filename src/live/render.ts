@@ -6,10 +6,13 @@ import {
   type ItemView,
   type Swarm,
 } from "./swarm";
+import { UTC, clock, zoneLabel, type Zone } from "./zone";
 
 // Render the live view as text. Every color has a text equivalent. Ages are
 // measured from `now`, which the caller supplies, so a repaint without new
-// lines shows older evidence rather than a fresh observation.
+// lines shows older evidence rather than a fresh observation. Clock times
+// print in `zone`, UTC unless the caller says otherwise; the zone never
+// changes an age.
 
 export type LiveOptions = {
   now: number;
@@ -18,6 +21,7 @@ export type LiveOptions = {
   color: boolean;
   selected: number;
   keys?: boolean;
+  zone?: Zone;
 };
 
 type Span = [text: string, hex?: string];
@@ -56,8 +60,6 @@ export function age(ms: number | undefined): string {
   return `${Math.floor(h / 24)}d`;
 }
 
-const clock = (t: number | undefined) =>
-  t === undefined ? "--:--:--Z" : new Date(t).toISOString().slice(11, 19) + "Z";
 const pct = (part: number | undefined, whole: number | undefined) =>
   part === undefined || !whole ? "?" : `${Math.round((part / whole) * 100)}%`;
 const pad = (text: string, n: number) =>
@@ -78,8 +80,9 @@ function arrow(values: (number | undefined)[]) {
   return b > a * 1.1 ? "↑" : b < a * 0.9 ? "↓" : "→";
 }
 
-function header(swarm: Swarm, o: LiveOptions): Line[] {
+function header(swarm: Swarm, o: LiveOptions, zone: Zone): Line[] {
   const f = swarm.freshness(o.now);
+  const at = (t: number | undefined) => clock(t, zone);
   const counts = swarm.counts();
   const state = {
     waiting: ["WAITING", muted],
@@ -104,13 +107,13 @@ function header(swarm: Swarm, o: LiveOptions): Line[] {
         f.newest === undefined
           ? ""
           : f.sinceEvent !== undefined && f.sinceEvent < 0
-            ? ` · newest event ${clock(f.newest)}, ${age(-f.sinceEvent)} ahead of this clock`
-            : ` · newest event ${age(f.sinceEvent)} ago (${clock(f.newest)})`,
+            ? ` · newest event ${at(f.newest)}, ${age(-f.sinceEvent)} ahead of this clock`
+            : ` · newest event ${age(f.sinceEvent)} ago (${at(f.newest)})`,
       ],
     ],
     [
       [
-        `${plural(counts.lines, "line")} · ${plural(counts.sources, "source")} · ${plural(counts.duplicates, "duplicate")} · ${counts.malformed} malformed`,
+        `${plural(counts.lines, "line")} · ${plural(counts.sources, "source")} · ${plural(counts.duplicates, "duplicate")} · ${counts.malformed} malformed · ${zoneLabel(o.now, zone)}`,
         muted,
       ],
     ],
@@ -167,7 +170,12 @@ function agentLine(a: AgentRow, now: number): Line {
   ];
 }
 
-function itemLine(i: ItemView, now: number, selected: boolean): Line {
+function itemLine(
+  i: ItemView,
+  now: number,
+  selected: boolean,
+  zone: Zone,
+): Line {
   const deferred = i.deferredUntil > now;
   const raised = i.raisedAt === undefined ? undefined : now - i.raisedAt;
   return [
@@ -181,7 +189,7 @@ function itemLine(i: ItemView, now: number, selected: boolean): Line {
       : i.overdue === "derived"
         ? ["overdue by age ", amber]
         : deferred
-          ? [`deferred until ${clock(i.deferredUntil)} `, muted]
+          ? [`deferred until ${clock(i.deferredUntil, zone)} `, muted]
           : [""],
     [i.note ?? "", muted],
   ];
@@ -189,6 +197,7 @@ function itemLine(i: ItemView, now: number, selected: boolean): Line {
 
 export function renderLive(swarm: Swarm, o: LiveOptions): string {
   const { now } = o;
+  const zone = o.zone ?? UTC;
   const hosts = swarm.hosts();
   const agents = swarm.agents();
   const all = swarm.inbox(now);
@@ -210,7 +219,7 @@ export function renderLive(swarm: Swarm, o: LiveOptions): string {
     ],
     ...(listed.length === 0
       ? [[[" no open items", muted]] as Line]
-      : listed.map((i, n) => itemLine(i, now, n === selected))),
+      : listed.map((i, n) => itemLine(i, now, n === selected, zone))),
   ];
   const command: Line[] = choice
     ? [
@@ -244,7 +253,7 @@ export function renderLive(swarm: Swarm, o: LiveOptions): string {
     ];
   };
   const sections: [Line[], number, ((rows: number) => Line[])?][] = [
-    [header(swarm, o), 2],
+    [header(swarm, o, zone), 2],
     [
       [
         [["HOSTS", teal]],
@@ -275,7 +284,7 @@ export function renderLive(swarm: Swarm, o: LiveOptions): string {
     ? [
         [
           [
-            "j/k select item · q quit · Baton never acks, writes or dispatches",
+            "j/k select item · z UTC/local · q quit · Baton never acks, writes or dispatches",
             muted,
           ],
         ],
@@ -317,7 +326,7 @@ export function renderLive(swarm: Swarm, o: LiveOptions): string {
     ]);
     for (const e of swarm.tail(room - 1))
       out.push([
-        [" " + clock(e.t) + " ", muted],
+        [" " + clock(e.t, zone) + " ", muted],
         [pad(e.host ?? "-", 11) + " "],
         [e.event + " ", e.event === "malformed" ? coral : blue],
         [e.text, muted],

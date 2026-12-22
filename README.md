@@ -66,6 +66,13 @@ event. Lines already on disk at start show as BACKFILL. LIVE means a line
 arrived in the last 90 seconds. With no new lines, the view becomes QUIET,
 or ENDED when every stream has closed. A redraw never resets an age.
 
+Clock times print in UTC with a `Z` suffix by default. Press `z` to
+switch every clock time (the newest event, deferred items and the event
+tail) to this host's time zone and back. The header shows `TZ UTC` or
+`TZ local (PST)`, with the zone's abbreviation at the current instant.
+`--tz local` starts in local time, also for `--human` snapshots. Ages
+such as `5m` do not change with the zone.
+
 A snapshot reads piped input and each `--follow` command until it ends.
 With piped input the keyboard is unavailable, so the first item stays
 selected. Use `--follow` to keep the keys.

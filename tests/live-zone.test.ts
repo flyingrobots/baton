@@ -25,7 +25,12 @@ test("UTC is the default and keeps the existing Z clock", () => {
 });
 
 test("UTC never asks the resolver for the local zone", () => {
-  const zone = { ...UTC, resolve: () => { throw new Error("resolved"); } };
+  const zone = {
+    ...UTC,
+    resolve: () => {
+      throw new Error("resolved");
+    },
+  };
   expect(clock(AT, zone)).toBe("03:19:01Z");
   expect(zoneLabel(AT, zone)).toBe("TZ UTC");
 });

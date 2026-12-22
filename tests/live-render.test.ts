@@ -191,11 +191,21 @@ test("local mode shows every clock in the injected zone", () => {
   expect(utc).toContain("deferred until 03:33:20Z");
   expect(local).toContain("deferred until 09:03:20 ");
   // The header's newest event and the event tail lose the Z suffix.
-  expect(utc).toMatch(/newest event .*\(\d\d:\d\d:\d\dZ\)/);
-  expect(local).toMatch(/newest event .*\(\d\d:\d\d:\d\d\)/);
+  // The newest event, 2026-12-22T03:43:20Z, is ahead of this clock.
+  expect(utc).toContain("newest event 03:43:20Z, 18m ahead");
+  expect(local).toContain("newest event 09:13:20, 18m ahead");
+  const behind = { ...options, now: 1797911000000 };
+  expect(renderLive(swarm(), behind)).toContain("ago (03:43:20Z)");
+  expect(renderLive(swarm(), { ...behind, zone: KOLKATA })).toContain(
+    "ago (09:13:20)",
+  );
   const events = (s: string) =>
-    s.split("\n").slice(s.split("\n").findIndex((l) => l.startsWith("EVENTS")) + 1);
-  expect(events(utc).every((l) => /^ \d\d:\d\d:\d\dZ /.test(l) || !/^ \d/.test(l))).toBe(true);
+    s
+      .split("\n")
+      .slice(s.split("\n").findIndex((l) => l.startsWith("EVENTS")) + 1);
+  expect(
+    events(utc).every((l) => /^ \d\d:\d\d:\d\dZ /.test(l) || !/^ \d/.test(l)),
+  ).toBe(true);
   expect(events(local).some((l) => /^ \d\d:\d\d:\d\d /.test(l))).toBe(true);
   expect(events(local).some((l) => /^ \d\d:\d\d:\d\dZ /.test(l))).toBe(false);
 });
