@@ -268,7 +268,7 @@ export function renderLive(swarm: Swarm, o: LiveOptions): string {
           ? agents.map((a) => agentLine(a, now))
           : [[[" no agent reports", muted]] as Line]),
       ],
-      3,
+      4, // headings, one agent and an overflow line
     ],
   ];
   const footer: Line[] = o.keys

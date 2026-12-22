@@ -3,6 +3,7 @@ import { quit, run, type App, type Cmd } from "@flyingrobots/bijou-tui";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { context } from "../theme";
+import { follow } from "./follow";
 import { split } from "./lines";
 import { renderLive } from "./render";
 import { moveSelection } from "./selection";
@@ -60,7 +61,7 @@ const ingest = (source: string, lines: string[], at: number | undefined) => {
 if (tail) ingest("history", tail.poll(), undefined);
 
 async function readStream(
-  stream: ReadableStream<Uint8Array>,
+  stream: AsyncIterable<Uint8Array>,
   source: string,
   onLines: (lines: string[]) => void,
 ) {
@@ -75,21 +76,17 @@ async function readStream(
   if (last.lines.length) onLines(last.lines);
 }
 
-// Stop `--follow` commands when the view exits.
-const children: { kill(): void }[] = [];
-process.on("exit", () => children.forEach((child) => child.kill()));
+// Stop `--follow` commands, and whatever they started, when the view exits.
+const children: { stop(): void }[] = [];
+process.on("exit", () => children.forEach((child) => child.stop()));
 
 function streams() {
-  const list: [string, ReadableStream<Uint8Array>][] = [];
+  const list: [string, AsyncIterable<Uint8Array>][] = [];
   if (useStdin) list.push(["stdin", Bun.stdin.stream()]);
   for (const command of follows) {
-    const child = Bun.spawn(["sh", "-c", command], {
-      stdin: "ignore",
-      stdout: "pipe",
-      stderr: "ignore",
-    });
+    const child = follow(command);
     children.push(child);
-    list.push([command, child.stdout]);
+    list.push([command, child.stream]);
   }
   return list;
 }
