@@ -348,26 +348,29 @@ export class Swarm {
     if (row.lastSeen === undefined || seen > row.lastSeen) row.lastSeen = seen;
     // Each field keeps the time of the record that set it, so partial
     // reports fold to the same row in any arrival order. A field a record
-    // omits keeps its older value.
+    // omits keeps its older value. What the agent said is ordered by its
+    // activity time; staleness, a watcher's judgment, by sampling time.
     const set = <K extends AgentField>(
       field: K,
       value: AgentRow[K] | undefined,
+      at: number,
     ) => {
-      if (value === undefined || t < (row.asOf[field] ?? -1)) return;
+      if (value === undefined || at < (row.asOf[field] ?? -1)) return;
       const fields: AgentRow = row;
-      row.asOf[field] = t;
+      row.asOf[field] = at;
       fields[field] = value;
     };
-    set("task", o.task);
-    set("phase", o.phase);
-    set("pr", o.pr);
-    set("head", o.head);
-    set("lastStatus", o.lastStatus);
+    set("task", o.task, seen);
+    set("phase", o.phase, seen);
+    set("pr", o.pr, seen);
+    set("head", o.head, seen);
+    set("lastStatus", o.lastStatus, seen);
     set(
       "stale",
       o.event === "agent.report"
         ? false
         : (o.stale ?? o.event === "agent.stale"),
+      t,
     );
     this.agentMap.set(id, row);
   }

@@ -105,6 +105,41 @@ test("partial reports fold the same in any arrival order", () => {
   expect(forward[0]).toMatchObject({ task: "x#1", phase: "done", pr: 4 });
 });
 
+test("a watcher snapshot of older activity never replaces a newer report", () => {
+  const line = (seq: number, fields: object) =>
+    JSON.stringify({
+      seq,
+      run: `01MADY100${seq}AAAAAAAAAAAAAAAA`,
+      agent: "w9",
+      host: "MacBookPro",
+      ...fields,
+      _schema: { id: "crowd-control.agent", version: "1.0.0" },
+    });
+  const report = line(1, {
+    event: "agent.report",
+    t: 200,
+    phase: "done",
+    head: "new",
+  });
+  const state = line(2, {
+    event: "agent.state",
+    t: 300,
+    last_t: 100,
+    phase: "working",
+    head: "old",
+    stale: false,
+  });
+  for (const order of [
+    [report, state],
+    [state, report],
+  ])
+    expect(fold(order).agents()[0]).toMatchObject({
+      phase: "done",
+      head: "new",
+      lastSeen: 200,
+    });
+});
+
 test("an older report never overwrites a newer one", () => {
   const lines = fixture("history-2026-12-22.jsonl");
   const reports = lines.filter((l) => l.includes('"agent.report"'));
