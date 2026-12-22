@@ -339,7 +339,8 @@ export class Swarm {
       asOf: -1,
     };
     const t = o.t ?? 0;
-    const seen = Math.max(o.lastT ?? t, t);
+    // last_t is the agent's own last line; t on a watcher record is when it was sampled.
+    const seen = o.lastT ?? t;
     if (row.lastSeen === undefined || seen > row.lastSeen) row.lastSeen = seen;
     if (t >= row.asOf) {
       row.asOf = t;

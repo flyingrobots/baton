@@ -41,7 +41,8 @@ attention inbox and raw events. Read-only.
   --follow CMD     also read JSON Lines from a command, for example
                    --follow "ssh mac-desk-lan crowd-control watch"
   --no-stdin       ignore piped standard input
-  --once, --human  print one plain snapshot and exit
+  --once, --human  print one plain snapshot and exit; reads piped input
+                   and each --follow command to its end
 
 Piped standard input is read as another stream:
   ssh mac-desk-lan crowd-control watch | bun run live`);
@@ -94,11 +95,13 @@ function streams() {
 }
 
 if (snapshot) {
-  // A snapshot reads recorded lines, so none of them counts as live.
-  if (useStdin)
-    await readStream(Bun.stdin.stream(), "stdin", (lines) =>
-      ingest("stdin", lines, undefined),
-    );
+  // A snapshot reads standard input and every --follow command to its end.
+  // It reads recorded lines, so none of them counts as live.
+  await Promise.all(
+    streams().map(([source, stream]) =>
+      readStream(stream, source, (lines) => ingest(source, lines, undefined)),
+    ),
+  );
   console.log(
     renderLive(swarm, {
       now: Date.now(),

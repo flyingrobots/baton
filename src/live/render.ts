@@ -221,7 +221,29 @@ export function renderLive(swarm: Swarm, o: LiveOptions): string {
         ],
       ]
     : [];
-  const sections: [Line[], number][] = [
+  // When the inbox does not fit, show a window around the selected item and
+  // always keep the section header and the ack command.
+  const fitAttention = (rows: number): Line[] => {
+    const [head, ...body] = attention;
+    const avail = rows - 1 - command.length;
+    if (avail >= body.length) return [head!, ...body, ...command];
+    if (avail < 3)
+      return [head!, body[Math.max(0, selected)]!, ...command].slice(0, rows);
+    const k = avail - 2;
+    const start = Math.min(
+      Math.max(0, selected - Math.floor(k / 2)),
+      body.length - k,
+    );
+    const below = body.length - start - k;
+    return [
+      head!,
+      [[start > 0 ? ` ↑ ${start} above` : "", muted]],
+      ...body.slice(start, start + k),
+      [[below > 0 ? ` ↓ ${below} below` : "", muted]],
+      ...command,
+    ];
+  };
+  const sections: [Line[], number, ((rows: number) => Line[])?][] = [
     [header(swarm, o), 2],
     [
       [
@@ -232,7 +254,7 @@ export function renderLive(swarm: Swarm, o: LiveOptions): string {
       ],
       2,
     ],
-    [[...attention, ...command], 2],
+    [[...attention, ...command], Math.min(4 + command.length, 7), fitAttention],
     [
       [
         [["AGENTS", teal]],
@@ -274,9 +296,15 @@ export function renderLive(swarm: Swarm, o: LiveOptions): string {
     give[i]! += extra;
     spare -= extra;
   });
-  sections.forEach(([lines], i) => {
+  sections.forEach(([lines, , fit], i) => {
     const take = Math.min(give[i]!, Math.max(0, room));
     if (take === 0) return;
+    if (fit) {
+      const fitted = fit(take);
+      out.push(...fitted);
+      room -= fitted.length;
+      return;
+    }
     out.push(...lines.slice(0, take));
     if (take < lines.length && take > 1)
       out[out.length - 1] = [[` … ${lines.length - take + 1} more`, muted]];

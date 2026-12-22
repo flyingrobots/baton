@@ -66,6 +66,7 @@ event. Lines already on disk at start show as BACKFILL. LIVE means a line
 arrived in the last 90 seconds. With no new lines, the view becomes QUIET,
 or ENDED when every stream has closed. A redraw never resets an age.
 
+A snapshot reads piped input and each `--follow` command until it ends.
 With piped input the keyboard is unavailable, so the first item stays
 selected. Use `--follow` to keep the keys.
 

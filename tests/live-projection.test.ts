@@ -66,6 +66,8 @@ test("a stale record marks the agent until it reports again", () => {
   const swarm = fold(fixture("watch-stale.jsonl"), "stdin");
   const w3 = swarm.agents().find((a) => a.agent === "w3")!;
   expect(w3.stale).toBe(true);
+  // A watcher's sampling time is not agent activity: last_t is.
+  expect(w3.lastSeen).toBe(1797909618202);
   const report = JSON.stringify({
     event: "agent.report",
     t: 9_999_999_999_999,

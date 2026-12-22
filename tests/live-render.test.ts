@@ -105,3 +105,31 @@ test("a narrow terminal keeps every line within its width", () => {
     12,
   );
 });
+
+test("a long inbox scrolls to keep the selected item and its command", () => {
+  const items = Array.from({ length: 40 }, (_, n) =>
+    JSON.stringify({
+      event: "attention.item",
+      t: AT,
+      seq: n + 1,
+      run: "01MADW8000AAAAAAAAAAAAAAAA",
+      kind: "merge_ready",
+      host: "MacBookPro",
+      agent: `w${n}`,
+      _schema: { id: "crowd-control.attention", version: "1.0.0" },
+    }),
+  );
+  const s = fold([...fixture("watch-remote.jsonl"), ...items], "stdin", AT);
+  const screen = renderLive(s, {
+    now: AT + 1_000,
+    width: 110,
+    height: 40,
+    color: false,
+    selected: 39,
+  });
+  const id = "01MADW8000AAAAAAAAAAAAAAAA:40";
+  expect(screen).toContain(`crowd-control ack ${id}`);
+  expect(screen.split("\n").some((l) => l.startsWith(`›${id}`))).toBe(true);
+  expect(screen).toContain("above");
+  expect(screen.split("\n").length).toBeLessThanOrEqual(40);
+});
