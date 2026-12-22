@@ -9,6 +9,7 @@ import { renderLive } from "./render";
 import { moveSelection } from "./selection";
 import { Swarm } from "./swarm";
 import { HistoryTail, directoryFiles } from "./tail";
+import { parseZoneMode, toggleZone, type Zone } from "./zone";
 
 // The shell around the live view. It owns the wall clock and the inputs:
 // the local history directory, standard input and `--follow` commands.
@@ -29,6 +30,14 @@ const follows = values("--follow");
 const snapshot = flag("--once") || flag("--human") || !process.stdout.isTTY;
 const color = !flag("--human") && process.env.NO_COLOR === undefined;
 const POLL_MS = 1000;
+const mode = parseZoneMode(values("--tz")[0]);
+if (mode === undefined || (flag("--tz") && values("--tz").length === 0)) {
+  console.error("baton live: --tz takes utc or local");
+  process.exit(2);
+}
+// The edge reads the host's zone; rendering only formats with it.
+const resolveZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+const startZone: Zone = { mode, resolve: resolveZone };
 
 if (flag("--help")) {
   console.log(`bun run live [options]
@@ -44,6 +53,8 @@ attention inbox and raw events. Read-only.
   --no-stdin       ignore piped standard input
   --once, --human  print one plain snapshot and exit; reads piped input
                    and each --follow command to its end
+  --tz utc|local   print clock times in UTC (default) or this host's
+                   zone; press z in the view to switch
 
 Piped standard input is read as another stream:
   ssh mac-desk-lan crowd-control watch | bun run live`);
@@ -106,6 +117,7 @@ if (snapshot) {
       height: Number(values("--rows")[0] ?? 48),
       color: color && Boolean(process.stdout.isTTY),
       selected: 0,
+      zone: startZone,
     }),
   );
   process.exit(0);
@@ -123,6 +135,7 @@ if (useStdin) {
       height: process.stdout.rows || 40,
       color,
       selected: 0,
+      zone: startZone,
     });
     process.stdout.write("\x1b[H\x1b[2J" + frame);
   };
@@ -152,6 +165,7 @@ if (useStdin) {
     height: number;
     selected: number;
     version: number;
+    zone: Zone;
   };
 
   const every: Cmd<Msg> = (emit) => {
@@ -186,6 +200,7 @@ if (useStdin) {
         height: process.stdout.rows || 40,
         selected: 0,
         version: 0,
+        zone: startZone,
       },
       [every, ...follow],
     ],
@@ -204,6 +219,8 @@ if (useStdin) {
         case "key": {
           if (msg.key === "q" || (msg.ctrl && msg.key === "c"))
             return [model, [quit()]];
+          if (msg.key === "z")
+            return [{ ...model, zone: toggleZone(model.zone) }, []];
           const count = swarm.inbox(model.now).filter((i) => !i.acked).length;
           const selected = moveSelection(model.selected, msg.key, count);
           return [{ ...model, selected }, []];
@@ -221,6 +238,7 @@ if (useStdin) {
           color,
           selected: model.selected,
           keys: true,
+          zone: model.zone,
         }),
         model.width,
         model.height,
