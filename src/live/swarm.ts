@@ -47,6 +47,7 @@ export type AgentRow = {
   lastSeen?: number;
   stale: boolean;
 };
+type AgentField = "task" | "phase" | "pr" | "head" | "lastStatus" | "stale";
 
 export type Overdue = "observed" | "derived" | "no";
 
@@ -97,7 +98,10 @@ export class Swarm {
   private seen = new Set<string>();
   private seenOrder: string[] = [];
   private hostMap = new Map<string, HostView>();
-  private agentMap = new Map<string, AgentRow & { asOf: number }>();
+  private agentMap = new Map<
+    string,
+    AgentRow & { asOf: Partial<Record<AgentField, number>> }
+  >();
   private items = new Map<string, Item>();
   private marks = new Map<string, Marks>();
   private entries: TailEntry[] = [];
@@ -336,29 +340,35 @@ export class Swarm {
       agent: o.agent,
       host,
       stale: false,
-      asOf: -1,
+      asOf: {},
     };
     const t = o.t ?? 0;
     // last_t is the agent's own last line; t on a watcher record is when it was sampled.
     const seen = o.lastT ?? t;
     if (row.lastSeen === undefined || seen > row.lastSeen) row.lastSeen = seen;
-    if (t >= row.asOf) {
-      row.asOf = t;
-      if (o.event === "agent.report") {
-        row.task = o.task ?? row.task;
-        row.phase = o.phase ?? row.phase;
-        row.pr = o.pr ?? row.pr;
-        row.head = o.head ?? row.head;
-        row.stale = false;
-      } else {
-        row.task = o.task;
-        row.phase = o.phase;
-        row.pr = o.pr;
-        row.head = o.head;
-        row.lastStatus = o.lastStatus;
-        row.stale = o.stale ?? o.event === "agent.stale";
-      }
-    }
+    // Each field keeps the time of the record that set it, so partial
+    // reports fold to the same row in any arrival order. A field a record
+    // omits keeps its older value.
+    const set = <K extends AgentField>(
+      field: K,
+      value: AgentRow[K] | undefined,
+    ) => {
+      if (value === undefined || t < (row.asOf[field] ?? -1)) return;
+      const fields: AgentRow = row;
+      row.asOf[field] = t;
+      fields[field] = value;
+    };
+    set("task", o.task);
+    set("phase", o.phase);
+    set("pr", o.pr);
+    set("head", o.head);
+    set("lastStatus", o.lastStatus);
+    set(
+      "stale",
+      o.event === "agent.report"
+        ? false
+        : (o.stale ?? o.event === "agent.stale"),
+    );
     this.agentMap.set(id, row);
   }
 }

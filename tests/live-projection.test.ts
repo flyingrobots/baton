@@ -85,6 +85,26 @@ test("a stale record marks the agent until it reports again", () => {
   expect(after.task).toBe("baton#live");
 });
 
+test("partial reports fold the same in any arrival order", () => {
+  const report = (seq: number, t: number, fields: object) =>
+    JSON.stringify({
+      event: "agent.report",
+      t,
+      seq,
+      run: `01MADY000${seq}AAAAAAAAAAAAAAAA`,
+      agent: "w9",
+      host: "MacBookPro",
+      ...fields,
+      _schema: { id: "crowd-control.agent", version: "1.0.0" },
+    });
+  const full = report(1, 100, { task: "x#1", phase: "ci", pr: 4, head: "aaa" });
+  const partial = report(2, 200, { phase: "done" });
+  const forward = fold([full, partial]).agents();
+  const backward = fold([partial, full]).agents();
+  expect(backward).toEqual(forward);
+  expect(forward[0]).toMatchObject({ task: "x#1", phase: "done", pr: 4 });
+});
+
 test("an older report never overwrites a newer one", () => {
   const lines = fixture("history-2026-12-22.jsonl");
   const reports = lines.filter((l) => l.includes('"agent.report"'));
