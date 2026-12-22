@@ -29,6 +29,46 @@ frame shortcuts. Escape dismisses the current overlay or closes
 details. Press `q` to exit. Use `bun run preview --human` for a
 single plain snapshot.
 
+## Watch the swarm
+
+`bun run live` follows the Parley-vous history stream and shows one view
+of the agents at work. It reads JSON Lines only. It never acks an item,
+writes to GitHub or dispatches work.
+
+```sh
+bun run live                                          # this host's history
+ssh mac-desk-lan crowd-control watch | bun run live   # add another host
+bun run live --follow "ssh mac-desk-lan crowd-control watch"
+bun run live --human                                  # one plain snapshot
+```
+
+The history directory is `$PARLEY_VOUS_HISTORY`, or
+`~/.local/state/parley-vous/history`. The view reads the last two daily
+segments, then follows new lines. Piped input and each `--follow` command
+are further streams. A line seen twice, identified by its `run` and `seq`,
+counts once.
+
+The view has four parts:
+
+- Hosts. Capacity state, memory in use with a short trend, load per core,
+  swap, the fullest disk and the Docker VM.
+- Agents. Label, host, task, phase, pull request, head and the time since
+  the agent was last seen. STALE means crowd-control reported the agent
+  silent. `quiet` means no report for 15 minutes.
+- Attention. Unacknowledged items in id order (`<run>:<seq>`), with age.
+  OVERDUE means crowd-control escalated the item. `overdue by age` means
+  it has waited 20 minutes. Press `j` and `k` to select an item. The view
+  prints its `crowd-control ack` command for you to run.
+- Events. Raw lines, newest first. A line that is not JSON stays visible.
+
+The header shows the age of the last line received and of the newest
+event. Lines already on disk at start show as BACKFILL. LIVE means a line
+arrived in the last 90 seconds. With no new lines, the view becomes QUIET,
+or ENDED when every stream has closed. A redraw never resets an age.
+
+With piped input the keyboard is unavailable, so the first item stays
+selected. Use `--follow` to keep the keys.
+
 ## Read the evidence
 
 The [operator specification](docs/README.md) defines the seven views.

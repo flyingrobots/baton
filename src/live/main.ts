@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { context } from "../theme";
 import { split } from "./lines";
 import { renderLive } from "./render";
+import { moveSelection } from "./selection";
 import { Swarm } from "./swarm";
 import { HistoryTail, directoryFiles } from "./tail";
 
@@ -73,6 +74,10 @@ async function readStream(
   if (last.lines.length) onLines(last.lines);
 }
 
+// Stop `--follow` commands when the view exits.
+const children: { kill(): void }[] = [];
+process.on("exit", () => children.forEach((child) => child.kill()));
+
 function streams() {
   const list: [string, ReadableStream<Uint8Array>][] = [];
   if (useStdin) list.push(["stdin", Bun.stdin.stream()]);
@@ -82,6 +87,7 @@ function streams() {
       stdout: "pipe",
       stderr: "ignore",
     });
+    children.push(child);
     list.push([command, child.stdout]);
   }
   return list;
@@ -198,17 +204,8 @@ if (useStdin) {
         case "key": {
           if (msg.key === "q" || (msg.ctrl && msg.key === "c"))
             return [model, [quit()]];
-          const step =
-            msg.key === "j" || msg.key === "down"
-              ? 1
-              : msg.key === "k" || msg.key === "up"
-                ? -1
-                : 0;
           const count = swarm.inbox(model.now).filter((i) => !i.acked).length;
-          const selected = Math.max(
-            0,
-            Math.min(count - 1, model.selected + step),
-          );
+          const selected = moveSelection(model.selected, msg.key, count);
           return [{ ...model, selected }, []];
         }
         default:

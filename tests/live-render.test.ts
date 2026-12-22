@@ -88,6 +88,15 @@ test("a repaint without new lines ages the view instead of refreshing it", () =>
   expect(later).toMatch(/last line 10m ago/);
 });
 
+test("color adds nothing that the plain text does not say", () => {
+  const options = { now: AT + 3_000, width: 110, height: 40, selected: 0 };
+  const plain = renderLive(swarm(), { ...options, color: false });
+  const colored = renderLive(swarm(), { ...options, color: true });
+  expect(colored).not.toBe(plain);
+  expect(colored.replace(/\x1b\[[0-9;]*m/g, "")).toBe(plain);
+  for (const line of plain.split("\n")) expect(line).toBe(line.trimEnd());
+});
+
 test("a narrow terminal keeps every line within its width", () => {
   for (const width of [40, 60, 80])
     for (const line of show(AT + 3_000, 0, width, 30).split("\n"))

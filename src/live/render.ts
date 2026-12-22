@@ -238,7 +238,7 @@ export function renderLive(swarm: Swarm, o: LiveOptions): string {
         [["AGENTS", teal]],
         [
           [
-            " agent          host         task             phase    PR     head      last  ",
+            " agent          host         task             phase    PR     head      last",
             muted,
           ],
         ],
@@ -304,12 +304,20 @@ export function renderLive(swarm: Swarm, o: LiveOptions): string {
 
 function paint(line: Line, width: number, color: boolean) {
   let left = width;
-  let text = "";
+  const pieces: Span[] = [];
   for (const [part, hex] of line) {
     if (left <= 0) break;
     const piece = part.slice(0, left);
     left -= piece.length;
-    text += color && hex ? `\x1b[38;2;${rgb(hex)}m${piece}\x1b[39m` : piece;
+    pieces.push([piece, hex]);
   }
-  return text.trimEnd();
+  // Trim trailing blanks before coloring, so no line ends in padding.
+  while (pieces.length && pieces.at(-1)![0].trimEnd() === "") pieces.pop();
+  if (pieces.length)
+    pieces[pieces.length - 1]![0] = pieces.at(-1)![0].trimEnd();
+  return pieces
+    .map(([piece, hex]) =>
+      color && hex ? `\x1b[38;2;${rgb(hex)}m${piece}\x1b[39m` : piece,
+    )
+    .join("");
 }
